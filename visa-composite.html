@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visa IRF Composite Code</title>
+<style>
+/* ══════════════════════════════════════════════════════════════════════
+   VISA IRF COMPOSITE CODE · walkthrough deck
+   Aurora surfaces with circuit-sharp diagrams. Single file, no external
+   assets. 1920×1080 stage scaled to the window. ← → to page and step.
+   Content source: solution_intent.md, deliverable.md, context_definition.md
+   ══════════════════════════════════════════════════════════════════════ */
+:root{
+  --bg0:#0A0919;--ink:#F4F2FF;--ink2:#CFCBEA;--muted:#9C98C2;--dim:#6E6A94;
+  --w:255,255,255;--line:rgba(var(--w),.14);--line2:rgba(var(--w),.08);--card:rgba(var(--w),.055);--solid:#12112A;
+  --v:#9D8CFF;--t:#3FE0D0;--p:#FF7AC6;--a:#FFC857;--r:#FF6B6B;
+  --sans:"Avenir Next","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:"SF Mono",ui-monospace,"Cascadia Mono",Consolas,"Liberation Mono",monospace;
+  --out:cubic-bezier(.2,.7,.2,1);
+  --display:var(--sans);--emstyle:normal;--node:rgba(14,13,34,.92);--nodex:rgba(40,14,34,.92);
+  --grad:linear-gradient(90deg,#9D8CFF,#3FE0D0 55%,#FF7AC6);
+  --cardsh:0 20px 50px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.08);
+  --bgimg:radial-gradient(760px 540px at 10% 4%,rgba(157,140,255,.34),transparent 70%),radial-gradient(820px 600px at 92% 24%,rgba(63,224,208,.2),transparent 70%),radial-gradient(900px 560px at 56% 112%,rgba(255,122,198,.2),transparent 70%),#0A0919;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#05050D;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;
+  background:var(--bgimg)}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(var(--w),.022) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(var(--w),.022) 1px,transparent 1px) 0 0/48px 48px}
+
+/* chrome */
+.top{position:absolute;left:96px;right:96px;top:38px;display:flex;justify-content:space-between;z-index:6;font-family:var(--mono);font-size:12.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.top b{color:var(--ink);font-weight:500}.top i{display:inline-block;width:9px;height:9px;background:var(--t);margin-right:12px;box-shadow:0 0 12px var(--t)}
+.nav{position:absolute;left:96px;right:96px;bottom:30px;height:46px;display:flex;align-items:center;gap:22px;z-index:6;font-family:var(--mono);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.nav .pg b{color:var(--ink);font-size:20px;font-weight:600;letter-spacing:0}
+.nav .lb{color:var(--ink2);letter-spacing:.1em}
+.nav .dots{margin-left:auto;display:flex;gap:6px}
+.nav .dots button{width:26px;height:26px;display:grid;place-items:center}
+.nav .dots button::after{content:"";width:16px;height:3px;background:rgba(var(--w),.22);transition:all .3s var(--out)}
+.nav .dots button.on::after{background:var(--t);height:5px;box-shadow:0 0 10px var(--t)}
+.btn{padding:11px 18px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);transition:all .2s}
+.btn:hover{border-color:var(--t);color:var(--ink)}.btn:disabled{opacity:.3;pointer-events:none}
+.btn.on{background:var(--ink);color:var(--bg0);border-color:var(--ink)}
+
+/* slides */
+section{position:absolute;inset:0;padding:100px 96px 100px;opacity:0;visibility:hidden;transition:opacity .4s var(--out),visibility 0s .4s}
+section.active{opacity:1;visibility:visible;transition:opacity .4s var(--out)}
+.a{opacity:0}section.active .a{animation:rise .8s var(--out) both;animation-delay:calc(var(--d,0)*1ms)}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.kick{font-family:var(--mono);font-size:13.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--t)}
+h1,h2{font-family:var(--display);font-weight:700;letter-spacing:-.035em;line-height:1.06}
+h1{font-size:132px}h2{font-size:52px;margin-top:14px;max-width:1560px}
+h1 em,h2 em{font-style:var(--emstyle);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:24px;line-height:1.45;color:var(--ink2);max-width:1100px;margin-top:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(16px);box-shadow:var(--cardsh)}
+.lab{font-family:var(--mono);font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.pend{color:var(--a)}
+code,.m{font-family:var(--mono)}
+
+/* glossary terms */
+.t{border-bottom:1.5px dotted var(--t);cursor:help;white-space:nowrap}
+.t:hover{color:var(--t)}
+#def{position:absolute;width:480px;padding:20px 22px;background:var(--solid);border:1px solid var(--t);border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 0 4px color-mix(in srgb,var(--t) 12%,transparent);z-index:40;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .2s,transform .2s}
+#def.open{opacity:1;transform:none;pointer-events:auto}
+#def .lab{color:var(--t)}#def h5{font-size:22px;font-weight:700;letter-spacing:-.015em;margin:6px 0 8px}
+#def p{font-size:16.5px;line-height:1.5;color:var(--ink2)}#def .src{margin-top:10px;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--dim)}
+
+/* 01 cover */
+.cover{padding-top:230px}
+.cover .lede{font-size:28px;max-width:1040px}
+.cover .meta{position:absolute;left:96px;bottom:150px;display:flex;gap:16px}
+.cover .meta div{padding:16px 22px;min-width:230px}
+.cover .meta b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;margin-top:6px}
+.cover .code{position:absolute;right:96px;top:250px;width:560px;padding:30px 32px}
+.cover .code .row{display:flex;gap:8px;margin-top:18px}
+.cover .code .row span{flex:var(--f);padding:14px 0;text-align:center;font-family:var(--mono);font-size:22px;font-weight:600;border:1px solid var(--c);border-radius:6px;color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent)}
+.cover .code p{font-size:17px;line-height:1.5;color:var(--muted);margin-top:18px}
+
+/* 02 problem */
+.p2{display:grid;grid-template-columns:640px 1fr;gap:44px;margin-top:40px}
+.p2 .story>div{padding:0 0 22px 22px;border-left:2px solid var(--line);position:relative}
+.p2 .story>div::before{content:"";position:absolute;left:-6px;top:4px;width:10px;height:10px;background:var(--c,var(--v));box-shadow:0 0 12px var(--c,var(--v))}
+.p2 .story p{font-size:18.5px;line-height:1.45;color:var(--ink2);margin-top:6px}
+.p2 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-content:start}
+.p2 .tiles .card{padding:20px 22px;height:168px}
+.p2 .tiles .n{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--r)}
+.p2 .tiles h4{font-size:24px;font-weight:700;letter-spacing:-.02em;margin-top:8px}
+.p2 .tiles p{font-size:16px;line-height:1.4;color:var(--muted);margin-top:8px}
+.strip{display:flex;gap:0;margin-top:26px;border:1px solid color-mix(in srgb,var(--a) 35%,transparent);border-radius:12px;background:color-mix(in srgb,var(--a) 5%,transparent)}
+.strip>div{flex:1;padding:16px 22px;border-right:1px solid color-mix(in srgb,var(--a) 20%,transparent);font-size:17px;line-height:1.4;color:var(--ink2)}
+.strip>div:last-child{border:0}.strip .lab{color:var(--a);display:block;margin-bottom:5px}
+
+/* 03 before / after */
+.ba{margin-top:40px;display:grid;grid-template-columns:150px repeat(6,1fr);gap:12px;align-items:stretch}
+.ba .hd{font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);padding:0 4px 6px}
+.ba .rl{display:flex;flex-direction:column;justify-content:center;font-size:22px;font-weight:700;letter-spacing:-.02em}
+.ba .rl small{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:400;color:var(--c);margin-bottom:6px}
+.ba .cell{padding:18px 18px;border-radius:10px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 7%,transparent);min-height:176px}
+.ba .cell b{display:block;font-size:19px;font-weight:700;letter-spacing:-.015em;line-height:1.2}
+.ba .cell p{font-size:15.5px;line-height:1.4;color:var(--ink2);margin-top:8px}
+.ba .mid{grid-column:1/-1;text-align:center;font-family:var(--mono);font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);padding:4px 0}
+.note{margin-top:26px;padding:18px 24px;font-size:19px;line-height:1.45;color:var(--ink2)}
+.note b{color:var(--ink)}
+
+/* 04 outcomes */
+.oc{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:40px}
+.oc .card{padding:26px 26px;height:268px}
+.oc .n{font-size:54px;font-weight:700;letter-spacing:-.04em;line-height:1;color:var(--t)}
+.oc h4{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-top:14px}
+.oc p{font-size:16.5px;line-height:1.42;color:var(--muted);margin-top:10px}
+.dp{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.dp div{padding:14px 18px;border:1px solid var(--line2);border-radius:10px;font-size:16px;line-height:1.4;color:var(--muted)}
+.dp b{color:var(--ink);font-weight:650}.dp i{font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--v);margin-right:8px}
+
+/* 05 composite code */
+.cc .strip5{position:absolute;left:96px;top:292px;display:flex;gap:14px}
+.seg{width:calc(var(--n)*50px);height:156px;padding:12px 14px;border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);border-radius:8px;background:color-mix(in srgb,var(--c) 8%,transparent);cursor:pointer;transition:all .35s var(--out);position:relative}
+.seg small{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--c)}
+.seg b{display:block;font-family:var(--mono);font-size:40px;font-weight:600;letter-spacing:.06em;margin-top:14px;white-space:nowrap}
+.seg i{position:absolute;left:14px;bottom:10px;font-style:normal;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--muted);white-space:nowrap}
+.seg.lit{transform:translateY(-10px);border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:0 0 44px color-mix(in srgb,var(--c) 35%,transparent)}
+.cc.run .seg:not(.lit){opacity:.45}
+.cc .len{position:absolute;right:96px;top:292px;width:340px;height:156px;padding:16px 20px}
+.cc .len b{display:block;font-size:34px;font-weight:700;letter-spacing:-.03em;margin-top:4px}
+.cc .len p{font-size:14.5px;line-height:1.4;color:var(--muted);margin-top:6px}
+.cc .reads{position:absolute;left:96px;top:470px;right:96px;font-size:20px;color:var(--ink2)}
+.cc .reads b{color:var(--t)}
+.cc .det{position:absolute;left:96px;top:530px;width:1060px;height:350px;padding:28px 32px}
+.cc .det h3{font-size:36px;font-weight:700;letter-spacing:-.025em;margin-top:8px}
+.cc .det p{font-size:20px;line-height:1.5;color:var(--ink2);margin-top:12px;max-width:940px}
+.cc .det .chips{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:7px 12px;border:1px solid var(--c,var(--line));border-radius:6px;color:var(--c,var(--ink2))}
+.cc .rates{position:absolute;right:96px;top:530px;width:620px;height:350px;padding:22px 26px}
+.cc .rates .hd{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.cc .rates .hd .lab{margin-right:auto}
+.cc .rates .btn{padding:7px 12px}
+.cc .rates table{width:100%;border-collapse:collapse;font-size:17px}
+.cc .rates td{padding:8px 0;border-top:1px solid var(--line2)}
+.cc .rates td:last-child{text-align:right;font-family:var(--mono);color:var(--t)}
+.cc .rates td:first-child{font-family:var(--mono);color:var(--v);width:86px}
+
+/* translate page + release check */
+.tr .pick{display:flex;gap:8px;align-items:center;margin-top:24px}
+.tr .pick .lab{margin:0 4px 0 0}.tr .pick .sp{width:22px}.tr .pick .btn{padding:9px 13px;font-size:11.5px;letter-spacing:.08em}
+.tr .cols,.rl{display:grid;grid-template-columns:repeat(3,1fr);gap:46px;margin-top:22px}
+.rl{grid-template-columns:1fr 1.12fr 1fr;margin-top:34px}
+.tr .cols .card,.rl .card{padding:24px 26px;height:500px;position:relative}
+.rl .card{height:500px}
+.tr .cols .card:not(:last-child)::after,.rl .card:not(:last-child)::after{content:"→";position:absolute;right:-35px;top:45%;font-size:26px;color:var(--t)}
+.tr h4,.rl h4{font-size:23px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin:8px 0 14px}
+.sm{font-size:14.5px;line-height:1.42;color:var(--muted);margin-top:10px}
+.fs{display:flex;gap:4px;margin:4px 0 2px}
+.fs span{flex:var(--f);padding:10px 0;text-align:center;font-family:var(--mono);font-size:17px;font-weight:600;border:1px solid var(--c);border-radius:5px;color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);white-space:pre}
+.tr table{width:100%;border-collapse:collapse;font-size:16px;margin-top:6px}
+.tr td{padding:7px 0;border-top:1px solid var(--line2);color:var(--ink2)}
+.tr td:first-child{font-family:var(--mono);font-size:14px;color:var(--v);white-space:pre}
+.tr td:last-child{text-align:right;font-family:var(--mono)}
+.tr tr.tot td{color:var(--t);font-weight:700;font-size:19px;border-top:1.5px solid var(--t)}
+.tr .idc{display:block;margin-top:12px;padding:12px 14px;border:1.5px solid var(--t);border-radius:8px;background:color-mix(in srgb,var(--t) 8%,transparent);font-family:var(--mono);font-size:19px;font-weight:600;color:var(--t);text-align:center}
+.tr .rpt{margin-top:14px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tr .rpt div{display:grid;grid-template-columns:1.9fr .8fr .7fr .9fr;gap:8px;padding:8px 12px;font-family:var(--mono);font-size:12px;color:var(--ink)}
+.tr .rpt div:first-child{background:rgba(var(--w),.06);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tr .was{margin-top:12px;padding:10px 12px;border:1px dashed color-mix(in srgb,var(--a) 50%,transparent);border-radius:8px;font-size:14.5px;color:var(--muted)}.tr .was b{color:var(--a);font-weight:600}
+.tr .rc{margin-top:18px;display:grid;grid-template-columns:250px 1fr 1fr 1fr;border-color:color-mix(in srgb,var(--p) 50%,transparent);background:color-mix(in srgb,var(--p) 5%,transparent)}
+.tr .rc>div{padding:16px 22px;border-left:1px solid color-mix(in srgb,var(--p) 22%,transparent);font-size:16px;line-height:1.42;color:var(--ink2)}
+.tr .rc>div:first-child{border:0}.tr .rc .lab{display:block;color:var(--p);margin-bottom:5px}
+.tr .rc b{font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.rl2{grid-template-columns:430px 1fr 1fr}.rl2 .card{height:520px}
+.mt{margin:10px 0 4px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mt>div{display:grid;grid-template-columns:1.9fr .7fr .7fr 1fr;gap:8px;padding:7px 12px;font-family:var(--mono);font-size:12px;color:var(--ink);border-top:1px solid var(--line2);align-items:center}
+.mt>div:first-child{border:0;background:rgba(var(--w),.06);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.mt i{font-style:normal;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--c,var(--dim));text-align:right}
+.rl2 .outc{margin-top:8px;padding:10px 13px;font-size:14.5px}
+.lay{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;font-size:16.5px}
+.lay small{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.lay.base{border-color:var(--v);background:color-mix(in srgb,var(--v) 10%,transparent)}.lay.base small{color:var(--v)}
+.rl .dn{text-align:center;color:var(--t);font-size:20px;margin:6px 0}
+.rl .tbl{padding:14px 16px;border:1.5px solid var(--t);border-radius:8px;background:color-mix(in srgb,var(--t) 8%,transparent)}
+.rl .tbl b{display:block;font-size:20px;font-weight:700;letter-spacing:-.015em;color:var(--t)}.rl .tbl small{display:block;font-size:13.5px;color:var(--ink2);margin-top:4px;line-height:1.4}
+.el{display:grid;grid-template-columns:128px 1fr;align-items:center;padding:8px 0;border-top:1px solid var(--line2)}
+.el i{font-style:normal;font-size:14.5px;color:var(--muted)}
+.el span{display:inline-block;font-family:var(--mono);font-size:12px;padding:3px 8px;border:1px solid var(--line);border-radius:4px;margin-right:5px;color:var(--ink2)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vs div{padding:12px 14px;border:1px solid var(--line);border-radius:8px}.vs b{display:block;font-size:18px;font-weight:700;margin-top:5px}
+.outc{margin-top:10px;padding:12px 14px;border:1px solid var(--c);border-radius:8px;font-size:15.5px;line-height:1.42;color:var(--ink2);background:color-mix(in srgb,var(--c) 6%,transparent)}.outc b{color:var(--c)}
+
+/* 06 flow */
+.fl{padding-top:92px}
+.fl h2{font-size:42px;margin-top:10px}
+.fl .ctl{position:absolute;left:96px;right:96px;top:196px;display:flex;align-items:center;gap:8px}
+.fl .ctl .lab{margin:0 6px 0 0}.fl .ctl .sp{width:26px}.fl .ctl .fill{flex:1}
+.fl .ctl .btn{padding:9px 13px;font-size:11.5px;letter-spacing:.1em}
+#fmap{position:absolute;left:96px;top:262px;width:1728px;height:560px}
+#fmap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.fe{fill:none;stroke:rgba(var(--w),.2);stroke-width:1.8;transition:stroke .4s,opacity .4s}
+.fe.feed{stroke-dasharray:2 6;stroke-width:1.5}
+.fh{fill:rgba(var(--w),.28);transition:fill .4s}
+.fe.on{stroke:var(--c);stroke-width:2.4;stroke-dasharray:9 6;animation:march 1s linear infinite;filter:drop-shadow(0 0 5px var(--c))}
+.fe.feed.on{stroke-dasharray:3 6;stroke-width:2}
+.fh.on{fill:var(--c)}
+@keyframes march{to{stroke-dashoffset:-15}}
+.fl-t{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;fill:var(--dim);text-anchor:middle;transition:fill .4s;stroke:var(--bg0);stroke-width:7px;paint-order:stroke;stroke-linejoin:round}
+.fl-t.on{fill:var(--c)}
+.pk circle{fill:var(--c);filter:drop-shadow(0 0 10px var(--c))}
+.pk text{font-family:var(--mono);font-size:11px;letter-spacing:.08em;fill:var(--c)}
+.fn{position:absolute;padding:9px 12px;background:var(--node);border:1px solid rgba(var(--w),.2);border-left:3px solid var(--c);border-radius:6px;cursor:pointer;transition:opacity .4s,box-shadow .4s,border-color .4s,transform .4s var(--out)}
+.fn b{display:block;font-size:15.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.fn span{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;color:var(--muted);margin-top:3px;line-height:1.35;white-space:nowrap}
+.fn.ext{border:1px solid var(--p);border-radius:22px;text-align:center;background:var(--nodex)}
+.fn.dec{border:1px dashed var(--t);text-align:center}
+.fn:hover{border-color:var(--c)}
+.fn.lit{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 34px color-mix(in srgb,var(--c) 45%,transparent);transform:scale(1.04);z-index:2}
+#fmap.run .fn:not(.lit):not(.done){opacity:.32}
+#fmap.run .fn.done{opacity:.8}
+#fmap.all .fn.done{opacity:1;border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 24px color-mix(in srgb,var(--c) 32%,transparent)}
+.tog i{display:inline-block;width:28px;height:14px;border-radius:7px;background:rgba(var(--w),.22);margin-right:9px;position:relative;vertical-align:-2px;transition:background .2s}
+.tog i::after{content:"";position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#fff;transition:left .2s}
+.tog.on i{background:var(--t)}.tog.on i::after{left:16px;background:var(--bg0)}
+.fn.iae{padding:12px 16px;border-left:3px solid var(--v)}
+.fn.iae .cks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:9px}
+.ck{padding:7px 9px;border:1px solid var(--line);border-radius:5px;font-family:var(--mono);font-size:10.5px;letter-spacing:.03em;color:var(--muted);transition:all .4s}
+.ck b{display:inline;font-family:var(--mono);font-size:10.5px;color:var(--ink2);margin-right:5px}
+.ck.ok{border-color:var(--t);color:var(--t);background:color-mix(in srgb,var(--t) 8%,transparent)}.ck.fail{border-color:var(--r);color:var(--r);background:color-mix(in srgb,var(--r) 10%,transparent)}.ck.na{opacity:.45}
+.fl .cap{position:absolute;left:96px;right:96px;top:838px;height:118px;display:grid;grid-template-columns:118px 1fr 520px;padding:0}
+.fl .cap>div{padding:16px 22px}
+.fl .cap .no{font-size:52px;font-weight:700;letter-spacing:-.04em;line-height:1;color:var(--t)}
+.fl .cap .no small{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted);font-weight:400;margin-top:6px}
+.fl .cap h4{font-size:21px;font-weight:700;letter-spacing:-.015em}
+.fl .cap p{font-size:16px;line-height:1.42;color:var(--ink2);margin-top:5px}
+.fl .cap .pay{border-left:1px solid var(--line)}
+.fl .cap .pay code{display:block;font-size:14.5px;line-height:1.5;color:var(--t);margin-top:6px;word-break:break-word}
+
+/* 07 assurance */
+.as{display:grid;grid-template-columns:1040px 1fr;gap:28px;margin-top:36px}
+.as .chk{display:grid;grid-template-columns:76px 1fr 250px;align-items:center;padding:16px 22px;margin-bottom:12px;height:112px}
+.as .chk .n{font-size:50px;font-weight:700;letter-spacing:-.04em;color:var(--t)}
+.as .chk h4{font-size:22px;font-weight:700;letter-spacing:-.015em}
+.as .chk p{font-size:15.5px;line-height:1.4;color:var(--muted);margin-top:4px}
+.as .chk .to{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;padding:10px 12px;border:1px solid var(--c);border-radius:6px;color:var(--c);text-align:center;line-height:1.5}
+.as .side{padding:24px 26px}
+.as .side li{list-style:none;padding:12px 0;border-top:1px solid var(--line2);font-size:16.5px;line-height:1.42;color:var(--muted)}
+.as .side li:first-of-type{border:0}.as .side li b{display:block;color:var(--ink);font-size:18px;font-weight:650;margin-bottom:2px}
+
+/* assurance: four numbers, four comparisons */
+.as2{position:relative;height:536px;margin-top:10px}
+.as2 svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.as2 svg path{fill:none;stroke:rgba(var(--w),.3);stroke-width:1.6;stroke-dasharray:4 5}
+.vc{position:absolute;top:72px;width:360px;height:132px;padding:14px 20px;border-left:3px solid var(--c);transition:opacity .3s,box-shadow .3s}
+.vc .own{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--c)}
+.vc b{display:block;font-size:28px;font-weight:700;letter-spacing:-.025em;margin-top:2px}
+.vc>span:last-child{display:block;font-size:14.5px;line-height:1.35;color:var(--muted);margin-top:3px}
+.bd{position:absolute;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:19px;font-weight:700;background:var(--solid);border:1.5px solid var(--t);color:var(--t);transition:all .3s}
+.qc{position:absolute;top:236px;width:414px;height:296px;padding:20px 22px;cursor:pointer;transition:opacity .3s,border-color .3s,box-shadow .3s}
+.qc h4{font-size:21px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.qc h4 i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:16px;border:1.5px solid var(--t);color:var(--t);flex:none}
+.qc .q{font-size:18px;line-height:1.35;color:var(--ink);margin:12px 0 14px}
+.qc p{font-size:15.5px;line-height:1.42;color:var(--muted);margin-top:4px}
+.qc .who{position:absolute;left:22px;bottom:18px;font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;padding:7px 12px;border:1px solid var(--c);border-radius:6px;color:var(--c)}
+.as2.hov .vc:not(.hl),.as2.hov .qc:not(.hl){opacity:.3}
+.as2 .vc.hl{box-shadow:0 0 0 1px var(--c),0 0 36px color-mix(in srgb,var(--c) 35%,transparent)}
+.as2 .qc.hl{border-color:var(--t)}.as2 .bd.hl{background:var(--t);color:var(--bg0);box-shadow:0 0 22px var(--t)}
+
+/* 08 deliverables */
+#dmap{position:absolute;left:96px;top:280px;width:1728px;height:600px}
+#dmap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#dmap .fe{stroke:rgba(var(--w),.3)}#dmap .fh{fill:rgba(var(--w),.4)}#dmap .fl-t{fill:var(--muted)}
+.dl{position:absolute;padding:20px 24px;cursor:pointer;transition:all .3s var(--out);border-left:3px solid var(--c)}
+.dl:hover{transform:translateY(-4px);border-color:var(--c);box-shadow:0 0 40px color-mix(in srgb,var(--c) 30%,transparent)}
+.dl .id{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--c);display:flex;justify-content:space-between}
+.dl h4{font-size:23px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.dl p{font-size:15.5px;line-height:1.4;color:var(--muted);margin-top:8px}
+.dl .ft{position:absolute;left:24px;right:24px;bottom:16px;display:flex;gap:8px;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.dl .ft span:last-child{margin-left:auto;color:var(--t)}
+#modal{position:absolute;inset:0;background:rgba(5,5,13,.72);backdrop-filter:blur(8px);z-index:30;opacity:0;pointer-events:none;transition:opacity .25s}
+#modal.open{opacity:1;pointer-events:auto}
+#modal .box{position:absolute;left:200px;right:200px;top:90px;bottom:90px;background:var(--solid);border:1px solid var(--line);border-radius:16px;padding:36px 44px;overflow-y:auto;box-shadow:0 40px 120px rgba(0,0,0,.7)}
+#modal .x{position:absolute;right:22px;top:20px}
+#modal h3{font-size:36px;font-weight:700;letter-spacing:-.025em;margin-top:8px}
+#modal .val{font-size:19px;line-height:1.5;color:var(--ink2);margin-top:10px;max-width:1300px}
+#modal .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+#modal h5{font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--t);margin:26px 0 8px;font-weight:500}
+#modal table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.4}
+#modal td{padding:9px 10px 9px 0;border-top:1px solid var(--line2);vertical-align:top;color:var(--ink2)}
+#modal td:first-child{font-family:var(--mono);font-size:13px;color:var(--v);width:92px;white-space:nowrap}
+#modal td.pr{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;width:76px;color:var(--muted)}
+#modal td.pr.must{color:var(--t)}
+#modal td.stg{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);width:120px}
+
+/* 09 KPIs */
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px}
+.kp .card{padding:22px 26px;height:356px;position:relative}
+.kp .id{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--t)}
+.kp h4{font-size:25px;font-weight:700;letter-spacing:-.025em;margin-top:6px}
+.kp p{font-size:15.5px;line-height:1.42;color:var(--ink2);margin-top:8px}
+.kp .bt{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:absolute;left:26px;right:26px;bottom:52px}
+.kp .bt div{padding:10px 14px;border:1px solid var(--line2);border-radius:8px;height:104px}
+.kp .bt b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;margin-top:4px;line-height:1.1}
+.kp .bt small{display:block;font-size:12.5px;line-height:1.3;color:var(--muted);margin-top:3px}
+.kp .by{position:absolute;left:26px;right:26px;bottom:18px;font-size:14.5px;color:var(--muted)}
+.mm{display:grid;grid-template-columns:400px 1fr 1fr;gap:40px;margin:12px 0 10px}
+.mm .card{padding:18px 22px;height:236px;border-left:3px solid var(--c);position:relative}
+.mm .card .lab{color:var(--c)}
+.mm h4{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin:6px 0 8px}
+.mm p{font-size:15.5px;line-height:1.42;color:var(--muted)}
+.mm li{list-style:none;font-size:15px;line-height:1.4;color:var(--muted);padding:3px 0 3px 14px;position:relative}
+.mm li::before{content:"";position:absolute;left:0;top:11px;width:6px;height:6px;background:var(--c)}
+.mm li b{color:var(--ink);font-weight:650}
+.mm .sm{margin-top:6px;font-size:14px}
+.mm .go{position:absolute;right:-31px;top:42%;font-size:24px;color:var(--t)}
+.gr{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:14px}
+.gr div{padding:14px 16px;border:1px solid var(--line2);border-radius:10px;font-size:14.5px;line-height:1.35;color:var(--muted)}
+.gr b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin-bottom:3px}
+
+/* 10 timeline */
+#tl{position:absolute;left:96px;top:290px;width:1728px;height:590px}
+#tl .mo{position:absolute;top:0;height:100%;border-left:1px solid var(--line2);font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding:0 0 0 8px}
+#tl .ms{position:absolute;top:34px;bottom:36px;border-left:1.5px dashed var(--c)}
+#tl .ms div{position:absolute;left:10px;top:0;width:230px}
+#tl .ms b{display:block;font-size:19px;font-weight:700;letter-spacing:-.015em;color:var(--c)}
+#tl .ms span{display:block;font-size:13.5px;line-height:1.35;color:var(--ink2);margin-top:2px}
+#tl .rw{position:absolute;left:0;right:0;height:58px;border-top:1px solid var(--line2)}
+#tl .rw .nm{position:absolute;left:0;top:10px;width:240px;font-size:15.5px;font-weight:650;line-height:1.2}
+#tl .rw .nm small{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--c);font-weight:400}
+#tl .bar{position:absolute;top:14px;height:30px;border-radius:5px;background:color-mix(in srgb,var(--c) 26%,transparent);border:1px solid var(--c);font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink);padding:7px 10px;white-space:nowrap;overflow:hidden}
+#tl .bar.win{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 14%,transparent) 0 8px,transparent 8px 16px);border-style:dashed}
+
+/* 11 risks */
+.rk{display:grid;grid-template-columns:1fr 640px;gap:24px;margin-top:34px}
+.rk .card{padding:22px 26px}
+.rk table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.4}
+.rk td{padding:11px 12px 11px 0;border-top:1px solid var(--line2);vertical-align:top;color:var(--ink2)}
+.rk tr:first-child td{border:0}
+.rk td:first-child{font-family:var(--mono);font-size:12.5px;color:var(--v);white-space:nowrap}
+.rk td.lv{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.rk td.cr{color:var(--r)}.rk td.hi{color:var(--a)}
+.rk td small{display:block;font-size:14px;color:var(--muted);margin-top:3px}
+.rk li{list-style:none;padding:11px 0;border-top:1px solid var(--line2);font-size:16px;line-height:1.4;color:var(--ink2)}
+.rk li:first-of-type{border:0}.rk li b{font-family:var(--mono);font-size:12.5px;color:var(--a);margin-right:10px;font-weight:500}
+.rk li small{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
+
+/* ══════════════════════════════════════════════════════════════════════
+   THEMES · press T or use the Theme button. Aurora is the default above.
+   Roles: --v Chase systems · --t composite path · --p Visa / reclass · --a today's route / pending · --r breaks
+   ══════════════════════════════════════════════════════════════════════ */
+#stage{color:var(--ink)}
+#stage[data-theme="circuit"]{--bg0:#070A08;--ink:#EAF3E3;--ink2:#C3D0BD;--muted:#8C9B8C;--dim:#5F6E60;--w:233,242,226;--line:rgba(233,242,226,.2);--line2:rgba(233,242,226,.1);
+  --card:#0C120E;--solid:#0E1510;--node:#0A0F0C;--nodex:#170B12;--v:#39C5FF;--t:#C6FF3D;--p:#FF5C8A;--a:#FFB02E;--r:#FF5A5A;
+  --grad:linear-gradient(#C6FF3D,#C6FF3D);--display:var(--mono);--cardsh:0 0 0 1px rgba(198,255,61,.06),0 0 34px rgba(198,255,61,.05);
+  --bgimg:linear-gradient(rgba(198,255,61,.04) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(198,255,61,.04) 1px,transparent 1px) 0 0/48px 48px,radial-gradient(900px 600px at 72% 30%,#111B0E,#060807)}
+#stage[data-theme="circuit"] h2{font-size:41px;letter-spacing:-.045em}#stage[data-theme="circuit"] h1{font-size:112px;letter-spacing:-.05em}
+#stage[data-theme="circuit"] *,#stage[data-theme="paper"] *{border-radius:0!important}
+#stage[data-theme="ember"]{--bg0:#120C0A;--ink:#FFF5EC;--ink2:#EBD9CB;--muted:#B9A396;--dim:#8A766B;--w:255,240,225;--line:rgba(255,240,225,.16);--line2:rgba(255,240,225,.08);
+  --card:rgba(255,240,225,.055);--solid:#1E1512;--node:rgba(26,17,14,.94);--nodex:rgba(46,16,28,.94);--v:#8FB8FF;--t:#FF8A3D;--p:#FF6FA3;--a:#F2D25C;--r:#FF4D4D;
+  --grad:linear-gradient(90deg,#FF8A3D,#FF6FA3 60%,#F2D25C);
+  --bgimg:radial-gradient(760px 540px at 8% 0%,rgba(255,138,61,.3),transparent 70%),radial-gradient(820px 600px at 94% 22%,rgba(255,111,163,.18),transparent 70%),radial-gradient(900px 560px at 50% 112%,rgba(242,210,92,.13),transparent 70%),#120C0A}
+#stage[data-theme="lab"]{--bg0:#F6F8FB;--ink:#0B1220;--ink2:#2B3650;--muted:#5D6880;--dim:#8B94A8;--w:11,18,32;--line:rgba(11,18,32,.17);--line2:rgba(11,18,32,.09);
+  --card:#FFFFFF;--solid:#FFFFFF;--node:#FFFFFF;--nodex:#FFF4FA;--v:#4B4DED;--t:#0A8F7F;--p:#D0269A;--a:#B56A00;--r:#D93636;
+  --grad:linear-gradient(90deg,#4B4DED,#0A8F7F 55%,#D0269A);--cardsh:0 12px 34px rgba(24,48,110,.1),0 1px 2px rgba(24,48,110,.08);
+  --bgimg:radial-gradient(900px 520px at 88% 0%,rgba(75,77,237,.12),transparent 70%),radial-gradient(800px 520px at 6% 100%,rgba(10,143,127,.1),transparent 70%),linear-gradient(180deg,#FBFCFE,#EEF2F8)}
+#stage[data-theme="paper"]{--bg0:#F4EFE4;--ink:#141D2B;--ink2:#333C4A;--muted:#646C79;--dim:#8D93A0;--w:20,29,43;--line:rgba(20,29,43,.34);--line2:rgba(20,29,43,.14);
+  --card:#FBF8F1;--solid:#FBF8F1;--node:#FBF8F1;--nodex:#FBF0EC;--v:#2F4F8F;--t:#0C7A78;--p:#A8347A;--a:#A86F0C;--r:#DD4425;
+  --grad:linear-gradient(#DD4425,#DD4425);--emstyle:italic;--display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--cardsh:5px 5px 0 rgba(20,29,43,.14);
+  --bgimg:radial-gradient(circle at 1px 1px,rgba(20,29,43,.13) 1.1px,transparent 1.6px) 0 0/32px 32px,linear-gradient(180deg,#F4EFE4,#EBE4D5)}
+#stage[data-theme="paper"]::after{display:none}
+/* ?still in the address turns motion off (for print, screenshots, or a slow machine) */
+#stage.still *{animation:none!important;transition:none!important}#stage.still .a{opacity:1}
+#stage[data-theme="paper"] h1 em,#stage[data-theme="paper"] h2 em{font-weight:500}
+#stage[data-theme="lab"] .fe.on,#stage[data-theme="paper"] .fe.on{filter:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="top"><div><i></i><b>Visa IRF Composite Code</b> · US Acquiring</div><div id="topR"></div></div>
+
+  <!-- 01 COVER -->
+  <section class="cover" data-label="Cover">
+    <div class="kick a">PBI · Merchant Acquiring · Interchange</div>
+    <h1 class="a" style="--d:150">Visa IRF<br><em>Composite Code</em></h1>
+    <p class="lede a" style="--d:400">For Supermarket and Retail Credit, interchange qualification moves from Chase at submission to Visa at authorization. What changes, what we build, and how we know it worked.</p>
+    <div class="card code a" style="--d:600">
+      <div class="lab">What Visa returns at authorization · illustrative</div>
+      <div class="row"><span style="--f:2;--c:var(--v)">I^</span><span style="--f:1;--c:var(--v)">C</span><span style="--f:1;--c:var(--v)">Q</span><span style="--f:4;--c:var(--t)">N002</span></div>
+      <div class="row"><span style="--f:4;--c:var(--t)">0150</span><span style="--f:4;--c:var(--t)">2450</span><span style="--f:6;--c:var(--t)">000100</span></div>
+      <p>The program, any incentive, and the rate Visa guarantees if clearing conditions are met: here 2.450 % + $0.100.</p>
+    </div>
+    <div class="meta a" style="--d:800">
+      <div class="card"><span class="lab">Opt-in rollout</span><b>23–24 Apr 2027</b></div>
+      <div class="card"><span class="lab">Mandatory</span><b>October 2027</b></div>
+      <div class="card"><span class="lab">Status</span><b>Draft 0.1 · 7 Dec 2026</b></div>
+    </div>
+  </section>
+
+  <!-- 02 PROBLEM -->
+  <section data-label="Problem statement">
+    <div class="kick a">01 · Problem statement</div>
+    <h2 class="a" style="--d:120">Today Chase works out interchange itself, at submission. <em>Visa will now decide it at authorization.</em></h2>
+    <div class="p2">
+      <div class="story a" style="--d:300">
+        <div><span class="lab">Today</span><p>When a merchant submits a batch, Stratus qualifies each transaction, assigns a {{mnemonic}}, and Settlement bills from it through the pass-through service code {{BK100}}.</p></div>
+        <div style="--c:var(--t)"><span class="lab">Visa's change</span><p>For U.S. consumer credit card-present purchases in two new programs ({{S001}} Supermarket, {{R001}} Retail), Visa returns an {{ICC|IRF Composite Code}} in the authorization response, with a guaranteed rate if clearing conditions are met. Submission still happens, but the {{feestring|fee string}} for billing is built from that composite, not from Chase's own qualification.</p></div>
+        <div style="--c:var(--r)"><span class="lab">The knock-on</span><p>Existing reconciliation depends on the internal qualification that the new model removes for these transactions.</p></div>
+      </div>
+      <div>
+        <div class="lab a" style="--d:380;margin-bottom:12px">With the code, Chase cannot today…</div>
+        <div class="tiles">
+          <div class="card a" style="--d:420"><div class="n">01</div><h4>Request it</h4><p>Ask Visa for the code at authorization.</p></div>
+          <div class="card a" style="--d:480"><div class="n">02</div><h4>Carry it</h4><p>Take it from authorization into clearing, on all four flows.</p></div>
+          <div class="card a" style="--d:540"><div class="n">03</div><h4>Bill from it</h4><p>Price the merchant from Visa's rate at submission.</p></div>
+          <div class="card a" style="--d:600"><div class="n">04</div><h4>Reclassify against it</h4><p>Apply Visa's {{BA7}} reclassifications to billing.</p></div>
+          <div class="card a" style="--d:660"><div class="n">05</div><h4>Report it</h4><p>Show merchants the Visa program and rate applied.</p></div>
+          <div class="card a" style="--d:720"><div class="n">06</div><h4>Reconcile it</h4><p>Prove billed, settled and promised agree.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="strip a" style="--d:850">
+      <div><span class="lab">If we do nothing</span>Non-compliance with the October 2027 mandate.</div>
+      <div><span class="lab">Rate at risk</span>Qualifying rate may not be maintained where Visa requires the data to keep it.</div>
+      <div><span class="lab">No early adoption</span>From April 2027, eligible transactions stay on Chase qualification.</div>
+      <div><span class="lab">Financial exposure</span><span class="pend">Pending</span> volumes from the Analytics team (OQ-05).</div>
+    </div>
+  </section>
+
+  <!-- 03 WHAT CHANGES -->
+  <section data-label="What changes">
+    <div class="kick a">02 · What changes</div>
+    <h2 class="a" style="--d:120">Same transaction, <em>a different source of truth</em> at every stage.</h2>
+    <div class="ba a" style="--d:300">
+      <div></div><div class="hd">Authorization</div><div class="hd">Submission</div><div class="hd">Billing</div><div class="hd">Clearing</div><div class="hd">Reporting</div><div class="hd">Reconciliation</div>
+      <div class="rl" style="--c:var(--a)"><small>Today</small>Chase qualifies</div>
+      <div class="cell" style="--c:var(--a)"><b>Standard authorization</b><p>No interchange result comes back from Visa.</p></div>
+      <div class="cell" style="--c:var(--a)"><b>Chase qualification</b><p>Stratus assigns an interchange level and a {{mnemonic}}.</p></div>
+      <div class="cell" style="--c:var(--a)"><b>{{BK100}}</b><p>Settlement derives the rate from the mnemonic.</p></div>
+      <div class="cell" style="--c:var(--a)"><b>Visa clears</b><p>Downgrades surface through {{ILDR}} reason codes.</p></div>
+      <div class="cell" style="--c:var(--a)"><b>Qualification code</b><p>{{ANS13|ANS13, ANS16, ACT10}} show Chase's code and downgrade reason.</p></div>
+      <div class="cell" style="--c:var(--a)"><b>Mnemonic recon</b><p>{{TC33|TC 33 CAS}} compared with Stratus mnemonics.</p></div>
+      <div class="mid">becomes, when Visa returns C0 = 000</div>
+      <div class="rl" style="--c:var(--t)"><small>New</small>Visa qualifies</div>
+      <div class="cell" style="--c:var(--t)"><b>Request the composite</b><p>{{C1|C1 = Y}} in the request; {{C0}} and the composite tags in the response.</p></div>
+      <div class="cell" style="--c:var(--t)"><b>No qualification</b><p>No mnemonic. The composite travels as a {{feestring|fee string}}.</p></div>
+      <div class="cell" style="--c:var(--t)"><b>{{BK110}} (proposed)</b><p>Billed from the fee string at submission, same cycle as today.</p></div>
+      <div class="cell" style="--c:var(--t)"><b>Visa validates</b><p>{{TCR6|TCR 6 pos 75 = Y}}. If checks fail, a {{BA7}} reclass and a billing adjustment.</p></div>
+      <div class="cell" style="--c:var(--t)"><b>Billing identifier</b><p>Readable and unique, decoded from the composite: {{billingid|Credit_Retail_Infinite}}.</p></div>
+      <div class="cell" style="--c:var(--t)"><b>Assurance engine</b><p>Four checks on every composite transaction, daily.</p></div>
+    </div>
+    <div class="card note a" style="--d:600"><b>Everything else stays on today's route.</b> If Visa returns {{C0|C0 007, 002 or 006}}, or the composite is missing or malformed, or there is no response, the transaction is qualified, billed and reconciled exactly as it is today. The authorization outcome is never changed by this feature.</div>
+  </section>
+
+  <!-- 04 OUTCOMES -->
+  <section data-label="Outcomes">
+    <div class="kick a">03 · Outcomes</div>
+    <h2 class="a" style="--d:120">What a merchant can count on <em>when this lands.</em></h2>
+    <div class="oc">
+      <div class="card a" style="--d:300"><div class="n">1</div><h4>Priced at Visa's guaranteed rate</h4><p>Qualifying Supermarket and Retail Credit transactions, on any of the four flows, unless reclassified ({{BA7}}) or sent down today's route.</p></div>
+      <div class="card a" style="--d:380"><div class="n">2</div><h4>Reporting that matches billing</h4><p>Reports and statements show the Visa program and rate applied, consistent with the interchange billed.</p></div>
+      <div class="card a" style="--d:460"><div class="n">3</div><h4>Reclassifications handled correctly</h4><p>When Visa reclassifies, the difference is billed and reported in the cycle it is received.</p></div>
+      <div class="card a" style="--d:540"><div class="n">4</div><h4>No disruption for the rest</h4><p>Transactions that do not qualify are processed exactly as today.</p></div>
+    </div>
+    <div class="lab a" style="--d:650;margin-top:30px">Design principles we hold to</div>
+    <div class="dp a" style="--d:720">
+      <div><i>DP-1</i><b>Today's route stays intact.</b> Anything missing, invalid or uncertain takes it, unchanged.</div>
+      <div><i>DP-2</i><b>One qualification of record.</b> For C0 = 000, Visa's composite is it; no parallel Chase qualification in billing.</div>
+      <div><i>DP-3</i><b>Never decline because of this feature.</b> Composite handling cannot change the authorization outcome.</div>
+      <div><i>DP-4</i><b>Rules as data.</b> Visa's rules are table-driven, versioned per release, human-approved.</div>
+      <div><i>DP-5</i><b>One assurance capability.</b> Recon, validation, anomaly detection and RCA share one store and one alert path.</div>
+      <div><i>DP-6</i><b>Human in the loop for Visa.</b> Nothing goes to Visa without analyst approval; card numbers masked.</div>
+    </div>
+  </section>
+
+  <!-- 05 COMPOSITE CODE -->
+  <section class="cc" data-label="The composite code" data-scene="cc">
+    <div class="kick a">04 · The composite code</div>
+    <h2 class="a" style="--d:120">Seven parts, one code: <em>product, program and guaranteed rate.</em></h2>
+    <div class="strip5 a" style="--d:300" id="segs"></div>
+    <div class="card len a" style="--d:380"><span class="lab">Length</span><b>22 characters</b><p>Visa's summary says "20-digit" (OQ-02). <span class="m">^</span> means a space.</p></div>
+    <div class="reads a" style="--d:450">Reads as: <b>Infinite · Credit · Qualified</b>, fee program <b>N002</b>, <b>0.150 %</b> incentive discount, <b>2.450 % + $0.100</b> guaranteed if clearing conditions are met.</div>
+    <div class="card det a" style="--d:520" id="segDet"></div>
+    <div class="card rates a" style="--d:600" id="rates"></div>
+  </section>
+
+  <!-- TRANSLATE: composite → fee string → bill · decoder → report name -->
+  <section class="tr" data-label="From code to bill and report">
+    <div class="kick a">05 · From code to bill and report</div>
+    <h2 class="a" style="--d:120">One composite, <em>two translations:</em> a bill and a name.</h2>
+    <div class="pick a" style="--d:260" id="trPick"></div>
+    <div class="cols a" style="--d:380" id="trCols"></div>
+    <div class="card rc a" style="--d:520">
+      <div><span class="lab">If Visa reclassifies</span><b>{{BA7}} reclass</b></div>
+      <div><span class="lab">1 · Visa returns the settled rate</span>Clearing checks fail, so Visa reclassifies and sends an advice ({{TC04|TC 04, TCR 9}}) with the settled program, rate and per-transaction amount. Not a dollar difference.</div>
+      <div><span class="lab">2 · Stratus matches and passes it on</span>Stratus matches the advice to the original transaction and sends the settled values to itSettlement.</div>
+      <div><span class="lab">3 · Settlement calculates and adjusts</span>itSettlement works out the difference from what it billed under BK110 and posts it under {{BK104}}, as reclass adjustments are today. It may need its own code later.</div>
+    </div>
+  </section>
+
+  <!-- 06 FLOW -->
+  <section class="fl" data-label="Architecture flow" data-scene="flow">
+    <div class="kick a">06 · Architecture flow</div>
+    <h2 class="a" style="--d:100">Follow one transaction <em>from the terminal to the statement.</em></h2>
+    <div class="ctl a" style="--d:220" id="fctl"></div>
+    <div id="fmap" class="a" style="--d:320"></div>
+    <div class="card cap a" style="--d:450" id="fcap"></div>
+  </section>
+
+  <!-- 07 ASSURANCE -->
+  <section data-label="Interchange assurance">
+    <div class="kick a">07 · Interchange assurance</div>
+    <h2 class="a" style="--d:120">Chase stops computing the answer, <em>so it has to check Visa's.</em></h2>
+    <p class="lede a" style="--d:220;font-size:21px;max-width:1500px;margin-top:12px">Every composite transaction ends up with four numbers. Each check compares two of them, and which two disagree tells us whose problem it is.</p>
+    <div class="as2 a" style="--d:320" id="as2">
+      <svg viewBox="0 0 1728 540"><path d="M636,72 C636,6 1548,6 1548,72"/><path d="M360,138 H456"/><path d="M816,138 H912"/><path d="M1272,138 H1368"/></svg>
+      <div class="card vc" data-v="exp" style="left:0;--c:var(--a)"><span class="own">Ours · rules table</span><b>Expected</b><span>What Visa's published rules say this transaction should get.</span></div>
+      <div class="card vc" data-v="pro" style="left:456px;--c:var(--p)"><span class="own">Visa · at authorization</span><b>Promised</b><span>The program and rate in the composite Visa returned.</span></div>
+      <div class="card vc" data-v="bil" style="left:912px;--c:var(--a)"><span class="own">Ours · at submission</span><b>Billed</b><span>What Settlement charged the merchant under {{BK110}}.</span></div>
+      <div class="card vc" data-v="set" style="left:1368px;--c:var(--p)"><span class="own">Visa · at clearing</span><b>Settled</b><span>What Visa actually settled, from its clearing advices.</span></div>
+      <i class="bd" data-b="4" style="left:388px;top:118px">4</i><i class="bd" data-b="1" style="left:844px;top:118px">1</i><i class="bd" data-b="3" style="left:1300px;top:118px">3</i><i class="bd" data-b="2" style="left:1072px;top:2px">2</i>
+      <div class="card qc" data-c="1" data-p="pro bil" style="left:0"><h4><i>1</i>Billed = Promised</h4><p class="q">Did we charge the merchant what Visa promised?</p><span class="lab">If they differ</span><p>Visa did nothing wrong. Our billing did, so we raise an internal defect and fix it. No case goes to Visa.</p><span class="who" style="--c:var(--a)">Ours to fix</span></div>
+      <div class="card qc" data-c="2" data-p="pro set" style="left:438px"><h4><i>2</i>Settled = Promised</h4><p class="q">Did Visa settle what it promised?</p><span class="lab">If they differ</span><p>A {{BA7}} reclass explains it, and that is fine. With no BA7, Visa has contradicted its own promise, so we prepare a case.</p><span class="who" style="--c:var(--p)">Raise with Visa</span></div>
+      <div class="card qc" data-c="3" data-p="bil set" style="left:876px"><h4><i>3</i>Adjustment = Settled − Billed</h4><p class="q">When Visa reclassified, did we adjust by the right amount?</p><span class="lab">If they differ</span><p>The reclass was Visa's call, but the adjustment was ours. Internal defect; no case goes to Visa.</p><span class="who" style="--c:var(--a)">Ours to fix</span></div>
+      <div class="card qc" data-c="4" data-p="exp pro" style="left:1314px"><h4><i>4</i>Promised = Expected</h4><p class="q">Did Visa promise what its own rules say it should?</p><span class="lab">If they differ</span><p>Visa qualified it differently from its published rules, or our table is out of date. An analyst reviews; it may become a case.</p><span class="who" style="--c:var(--p)">Raise with Visa</span></div>
+    </div>
+    <div class="strip a" style="--d:600;margin-top:16px">
+      <div><span class="lab">Go-live gate</span>Checks 1–3 must be live before the composite request is switched on.</div>
+      <div><span class="lab">Cadence</span>Checks 1–3 inside the daily recon window. Check 4 on every transaction by the next day, then reviewed by combination after each release.</div>
+      <div><span class="lab">Why a new control</span>Today's {{TC33|TC 33 CAS}} recon compares against mnemonics, which these transactions no longer have.</div>
+      <div><span class="lab">Before anything goes to Visa</span>The engine assembles masked examples and a root-cause analysis. An analyst approves.</div>
+    </div>
+  </section>
+
+  <!-- RELEASE CHECK -->
+  <section data-label="Release check">
+    <div class="kick a">08 · Release check</div>
+    <h2 class="a" style="--d:120">After every Visa release: <em>prove our table, then prove Visa agrees.</em></h2>
+    <div class="rl rl2">
+      <div class="card a" style="--d:300"><span class="lab">The rules table</span><h4>Visa's published rules, layered into one table</h4>
+        <div class="lay base"><span>U.S. IRF Rate Qualification Guide</span><small>baseline</small></div>
+        <div class="lay"><span>+ Technical Letters</span><small>e.g. Article 11.4.1</small></div>
+        <div class="lay"><span>+ Articles</span><small>amendments</small></div>
+        <p class="sm">Letters and articles add to the baseline until the next guide is published. That guide then becomes the new baseline.</p>
+        <div class="dn">↓</div>
+        <div class="tbl"><b>Interchange rules table</b><small>Qualifying elements in, expected program and rate out. Versioned per Visa release, approved by a person before use.</small></div>
+      </div>
+      <div class="card a" style="--d:400"><span class="lab">Step 1 · When a release changes the rules</span><h4>Prove our table: old version against new</h4>
+        <p class="sm" style="margin-top:0">Every combination of qualifying elements is run through the table as it was and as it is now. Made-up rows, no Visa traffic.</p>
+        <div class="mt c4"><div><span>Combination</span><span>Before</span><span>After</span><span></span></div>
+          <div><span>5411 · Infinite Q · chip</span><span>S001</span><span>S001</span><i>same</i></div>
+          <div><span>5999 · Signature · contactless</span><span>R001</span><span>none</span><i style="--c:var(--t)">in the article</i></div>
+          <div><span>5311 · Signature · contactless</span><span>R001</span><span>none</span><i style="--c:var(--r)">not in the article</i></div></div>
+        <div class="outc" style="--c:var(--t)"><b>Only what Visa published changed.</b> The new table is approved for use.</div>
+        <div class="outc" style="--c:var(--r)"><b>Something else changed.</b> Our edit is wrong. Fix the table. This is never a Visa case.</div>
+        <p class="sm">Rows are illustrative.</p>
+      </div>
+      <div class="card a" style="--d:500"><span class="lab">Step 2 · Periodically, once it is live</span><h4>Prove Visa agrees: check 4 results by combination</h4>
+        <p class="sm" style="margin-top:0">Check 4 compares every real transaction. Here those results are grouped by unique combination, with volume.</p>
+        <div class="mt c4"><div><span>Combination</span><span>Volume</span><span>Mismatch</span><span></span></div>
+          <div><span>5411 · Infinite Q · chip</span><span>412,000</span><span>0</span><i style="--c:var(--t)">proven</i></div>
+          <div><span>5311 · Signature · contactless</span><span>96,500</span><span>5,300</span><i style="--c:var(--p)">pattern</i></div>
+          <div><span>5999 · Traditional · optical</span><span>0</span><span>–</span><i style="--c:var(--a)">unproven</i></div></div>
+        <div class="outc" style="--c:var(--p)"><b>A pattern.</b> One combination, consistently different: one case to Visa with volume, value and masked examples, after analyst approval.</div>
+        <div class="outc" style="--c:var(--a)"><b>No volume yet.</b> Stays on a watch list until real traffic arrives.</div>
+        <p class="sm">Numbers are illustrative.</p>
+      </div>
+    </div>
+    <div class="strip a" style="--d:650;margin-top:18px">
+      <div><span class="lab">Coverage</span>Every transaction is compared. The rules are looked up once per unique combination.</div>
+      <div><span class="lab">Why both steps</span>Step 1 stops a bad table raising false alarms. Step 2 turns thousands of alerts into one clear case.</div>
+      <div><span class="lab">Not included for now</span>Sending test transactions through Visa's test environment to try combinations with no live traffic.</div>
+    </div>
+  </section>
+
+  <!-- 08 DELIVERABLES -->
+  <section data-label="Deliverables" data-scene="del">
+    <div class="kick a">09 · Deliverables</div>
+    <h2 class="a" style="--d:120">Six deliverables, <em>cut by flow.</em> Click any one for its requirements.</h2>
+    <div id="dmap" class="a" style="--d:300"></div>
+  </section>
+
+  <!-- 09 KPIs -->
+  <section data-label="KPIs">
+    <div class="kick a">10 · Measuring success</div>
+    <h2 class="a" style="--d:120">Three objectives. <em>Baselines are still owed.</em></h2>
+    <div class="kp">
+      <div class="card a" style="--d:300"><div class="id">BO-1</div><h4>Adoption of the composite path</h4><p>Share of eligible Supermarket and Retail Credit card-present transactions, Flows 1–4, that request the code and receive {{C0|C0 = 000}}.</p>
+        <div class="bt"><div><span class="lab">Baseline</span><b>0 %</b><small>Not requested today</small></div><div><span class="lab">Target</span><b>100 %</b><small>of eligible by Oct 2027. April go-live share <span class="pend">pending</span></small></div></div><div class="by">Measured daily from composite-recon data.</div></div>
+      <div class="card a" style="--d:380"><div class="id">BO-2</div><h4>Qualification and reclass accuracy</h4><p>Share of composite-qualified transactions that clear at the Visa-returned rate (no {{BA7}}), and share of BA7 reclasses processed successfully.</p>
+        <div class="bt"><div><span class="lab">Baseline</span><b class="pend">Pending</b><small>Current reclass / downgrade rate (OQ-05)</small></div><div><span class="lab">Target</span><b>100 %</b><small>of reclasses processed. Clear-at-rate share <span class="pend">pending</span></small></div></div><div class="by">Measured by recon checks 2 and 3.</div></div>
+      <div class="card a" style="--d:460"><div class="id">BO-3</div><h4>Billing and reporting correctness</h4><p>Share of composite-qualified transactions where billed interchange and merchant reports match the Visa-settled program and rate.</p>
+        <div class="bt"><div><span class="lab">Baseline</span><b class="pend">Pending</b><small>Analytics team (OQ-05)</small></div><div><span class="lab">Target</span><b>100 %</b><small>match</small></div></div><div class="by">Measured by recon check 1 plus report sampling.</div></div>
+    </div>
+    <div class="lab a" style="--d:560;margin-top:22px">Merchant-level monitoring · what replaces front-end downgrade reasons</div>
+    <div class="mm a" style="--d:640">
+      <div class="card" style="--c:var(--t)"><span class="lab">Watch per merchant, against its own history</span><h4>Effective interchange rate</h4><p>The blended rate a merchant pays on these programs. When it gets worse, the cause sits in one of two places, so both are monitored.</p><span class="go">→</span></div>
+      <div class="card" style="--c:var(--v)"><span class="lab">1 · At authorization</span><h4>Visa promises a worse rate up front</h4>
+        <ul><li><b>Share getting {{C0|C0 = 000}} falls.</b> More transactions fail Visa's check and drop to today's route.</li><li><b>Program and rate mix shifts.</b> Composites carry different programs or rates than this merchant usually gets.</li></ul>
+        <p class="sm">Usually the data sent in the request: entry mode, merchant type, product mix, MVV / EVV present.</p></div>
+      <div class="card" style="--c:var(--p)"><span class="lab">2 · At clearing</span><h4>Visa promised, then reclassified</h4>
+        <ul><li><b>Share reclassified ({{BA7}}) rises.</b> More transactions are moved to the Non-Qualified program after billing.</li></ul>
+        <p class="sm">Often timeliness: the purchase date is more than one day from the authorization. Also the card-present indicator and other clearing data.</p></div>
+    </div>
+    <p class="sm a" style="--d:760;font-size:15.5px">A spike raises an alert with the likely cause worked out from the transactions affected. Visa's reclass says only BA7, not why, so an analyst confirms the cause before a merchant conversation or a Visa case.</p>
+  </section>
+
+  <!-- 10 TIMELINE -->
+  <section data-label="Timeline" data-scene="tl">
+    <div class="kick a">11 · Timeline</div>
+    <h2 class="a" style="--d:120">About twenty weeks to production. <em>Visa's dates are fixed.</em></h2>
+    <div id="tl" class="a" style="--d:300"></div>
+  </section>
+
+  <!-- 11 RISKS -->
+  <section data-label="Risks and open questions">
+    <div class="kick a">12 · Risks and open questions</div>
+    <h2 class="a" style="--d:120">What could stop this, <em>and what we need answered first.</em></h2>
+    <div class="rk">
+      <div class="card a" style="--d:300"><div class="lab" style="margin-bottom:6px">Top risks</div><table>
+        <tr><td>R-001</td><td>About 20 weeks to production, questionnaire due 29 Jan, six or more teams.<small>Confirm enrolment by mid-January; flows ship independently; fallback is today's route, with October still achievable.</small></td><td class="lv cr">Critical</td></tr>
+        <tr><td>R-002</td><td>Assurance engine slips, so composite billing would go live without recon.<small>Checks 1–3 are the go-live gate: the request stays off until recon is live.</small></td><td class="lv cr">Critical</td></tr>
+        <tr><td>R-003</td><td>Architecture exception for Tandem is refused.<small>Raise early; fallback is Flow 4 stays on today's route.</small></td><td class="lv hi">High</td></tr>
+        <tr><td>R-004</td><td>Visa's v2.0 letter changes fields or rules.<small>Design to v1.0, track v2.0, keep rules table-driven.</small></td><td class="lv hi">High</td></tr>
+        <tr><td>R-006</td><td>Visa message handling on Stratus, R-SWITCH and Tandem is undocumented, so estimates are unreliable.<small>SME sizing plus Stratus code analysis in Stage 4.</small></td><td class="lv hi">High</td></tr>
+        <tr><td>R-010</td><td>No architect assigned, which blocks the second gate.<small>Assign the proposed architect in Working Hub.</small></td><td class="lv hi">High</td></tr>
+      </table></div>
+      <div class="card a" style="--d:400"><div class="lab" style="margin-bottom:6px">Needed before the first gate</div><ul>
+        <li><b>OQ-01</b>Visa controlled-rollout enrolment for April 2027.<small>PBI Product + Visa CSM owner · before 29 Jan 2027</small></li>
+        <li><b>OQ-02</b>Is the October 2027 date confirmed in v2.0? Is the code 20 or 22 characters?<small>PBI Product</small></li>
+        <li><b>OQ-03</b>MVV / EVV conflict: Visa ignores the request when either is present.<small>PBI Product + Visa CSM</small></li>
+        <li><b>OQ-04</b>Owner of the Visa questionnaire; named owner per system.<small>PBI Product / Product Leader</small></li>
+        <li><b>OQ-05</b>Volumes, baselines, KPI targets, interchange exposure.<small>PBI Product Analytics Team</small></li>
+        <li><b>Also</b>Name the Tech Lead and Engineering Lead. Twelve further questions sit at later gates.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <div id="def"><div class="lab"></div><h5></h5><p></p><div class="src"></div></div>
+  <div id="modal"><div class="box"><button class="btn x">Close ✕</button><div id="mbody"></div></div></div>
+
+  <div class="nav">
+    <div class="pg"><b id="pgN">01</b> / <span id="pgT"></span></div><div class="lb" id="pgL"></div><button class="btn" id="th" title="Press T to change theme"></button>
+    <div class="dots" id="dots"></div>
+    <button class="btn" id="bk">← Back</button><button class="btn" id="nx">Next →</button>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════════
+   GLOSSARY · every dotted-underlined term opens one of these.
+   Source: context_definition.md (code-index.md).
+   ══════════════════════════════════════════════════════════════════════ */
+var G={
+ IRF:["IRF","Interchange Reimbursement Fee: the interchange Visa assesses for the issuer.","SRC-001 p.5"],
+ ICC:["IRF Composite Code (ICC)","Code Visa returns at authorization identifying the qualifying fee program, any incentive, and the rate Visa will guarantee, assuming all clearing conditions are met.","SRC-001 p.5, Tables 11.4.1.A–B"],
+ C1:["Tag C1 · Request ICC","Y = the acquirer requests the composite code. Sent in the 0100 request inside Field 111, Dataset ID 04, and echoed in the 0110. An invalid value is rejected by Visa with 0825.","SRC-001 Table 11.4.1.F"],
+ C0:["Tag C0 · Reason code","000 successful · 002 system error · 006 invalid jurisdiction · 007 qualification criteria not met. The composite tags are only present when C0 = 000.","SRC-001 Table 11.4.1.F"],
+ F111:["Field 111 · Dataset ID 04","Additional Transaction Specific Data, in Tag-Length-Value format. Dataset 04, \"Expanded Amount Fees\", is the new dataset that carries the request and the composite.","SRC-001 Table 11.4.1.E"],
+ T8:["Tags 80, 8B, 8C, 8D, 8E","80 Fee Type Code (22 = interchange reimbursement fee) · 8B Fee Program Code · 8C Fee Rate Discount · 8D Fee Rate on Transaction Value · 8E Fee Amount Per Transaction. 8C–8E carry 3 implied decimals.","SRC-001 Table 11.4.1.F"],
+ S001:["S001 · Base Fee Supermarket Credit","New Visa base fee program for MCC 5411 (grocery stores and supermarkets). Rates from 1.500 % + $0.070 to 2.000 % + $0.070 by product.","SRC-001 Table 11.4.1.D"],
+ R001:["R001 · Base Fee Retail Credit","New Visa base fee program for MCC 5311 (department stores) and 5999 (miscellaneous and specialty retail). Rates from 1.510 % + $0.100 to 2.300 % + $0.100 by product.","SRC-001 Table 11.4.1.D"],
+ BA7:["BA7 · Reclassification reason","\"IRF Composite Code reclassification has occurred\": the transaction failed the S001 / R001 clearing checks and was moved to the Non-Qualified Base Fee Program. Arrives in TC 04, TCR 9 with the settled fee fields.","SRC-001 Tables 11.4.1.L–M"],
+ TCR6:["TCR 6 position 75 · Request ICC","BASE II Limited-Use Data. Y = the acquirer requested the code; space = not requested. Send Y only when the approved 0110 returned C0 = 000.","SRC-001 Table 11.4.1.I"],
+ TCRE:["TCR E · Supplemental Payment Data","BASE II record carrying the composite fields back to participating acquirers, positions 139–156.","SRC-001 Table 11.4.1.J"],
+ TC04:["TC 04, TCR 9 · Reclassification Advice","Advice Visa sends when it reclassifies a transaction. Carries the reason (BA7) and the settled fee program, discount, rate and per-transaction amount.","SRC-001 Table 11.4.1.M"],
+ TC33:["TC 33 · Clearing and Settlement Advice (CAS)","BASE II advice record to subscribing acquirers; a new TCR 4 carries the composite fields. Today's end-to-end interchange recon compares TC 33 CAS with Stratus mnemonics.","SRC-001 Table 11.4.1.N; PD-005"],
+ VIP:["Visa V.I.P.","Visa's authorization system. Receives the 0100 request and returns the 0110 response with C0 and, when successful, the composite tags.","SRC-001 p.5"],
+ B2:["Visa BASE II","Visa's clearing and settlement system. Validates clearing qualification and reclassifies to the Non-Qualified Base Fee Program with BA7 when checks fail.","SRC-001 p.5"],
+ mnemonic:["Mnemonic","Stratus / CMS internal 3–4 character interchange-level identifier. Settlement derives the rate from it. Not used when C0 = 000.","SRC-003 §6"],
+ ILDR:["ILDR downgrade-reason codes","Stratus downgrade-reason codes (299 defined, for example 154 supermarket, 201 no auth, 724 not CPS qualified). Today's route only.","SRC-004"],
+ BK100:["BK100","Settlement service code for regular pass-through interchange, priced via the mnemonic.","SRC-003"],
+ BK104:["BK104 · Reclass adjustment","Settlement service code under which reclass adjustments are booked today. Kept for composite reclass (BA7) adjustments for now; it may need a different service code.","Product Owner, 7 Dec 2026"],
+ BK110:["BK110 (proposed)","Proposed secondary service code for composite-billed interchange, if not already taken. Needs Service Code Governance approval. Open: OQ-11.","Session D.1"],
+ feestring:["Fee string","The composite values passed from Stratus to Settlement in the submission summary. Format still to be defined (OQ-11).","Session D.1"],
+ billingid:["Billing identifier","Unique readable string decoded from the composite parts for statements and reports, for example Credit_Retail_Infinite. Two different composite combinations must produce different identifiers.","Session D.1; RULE-006"],
+ decoder:["Lookup decoder","Table mapping PID, AFS, SQI and Fee Program Code to readable names for the billing identifier, maintained per Visa release. Owner open (OQ-12).","Session D.1"],
+ ANS13:["ANS13 · ANS16 · ACT10","Interchange Qualification Detail report, Interchange Qualification Summary report, and Deposit Detail Financial Report.","Knowledge Hub registry"],
+ INT005:["INT-005","Architecture guardrail: no new integrations with Orbital, Tandem or NetConnect. Flow 4 needs an approved exception.","Knowledge Hub registry; PD-004"],
+ Stratus:["Stratus (CMS)","Core authorization for Flows 1–2, clearing for all flows, and today's interchange qualification engine.","SRC-003 §6; SRC-004"],
+ RSW:["R-SWITCH","Renovite payment orchestration: the Commerce platform's strategic router and modern authorization engine. Authorizes Flow 3.","Registry; SRC-005"],
+ UPG:["UPG","Unified Payment Gateway, the modern merchant gateway. Routes to Stratus (Flow 2) or R-SWITCH (Flow 3).","Registry"],
+ Tandem:["Tandem","Legacy authorization host for Flow 4. Being decommissioned; changes need an INT-005 exception.","Registry"],
+ STL:["itSettlement","Core settlement: prices submission summaries into service codes and Financial Events. Owns the service codes.","Registry"],
+ IAE:["Interchange-assurance engine","New Snowflake-hosted capability: table-driven rules, permutation runs, composite recon checks 1–4, anomaly and RCA models, and an agent that prepares cases.","PD-001, PD-002, PD-005"],
+ REP:["Merchant reporting","Unified Data / Digital Reporting: ANS13, ANS16, ACT10 and statements, produced by Glue jobs on Snowflake.","Registry"],
+ BAU:["Today's route (BAU)","Chase qualification → mnemonic → BK100 → ILDR front-end downgrade codes, reconciled by the mnemonic-based TC 33 CAS recon. Unchanged by this initiative.","solution-intent UC-006"],
+ F1:["Flow 1 · Full Core","Authorization on Stratus → clearing on Stratus → billing in Settlement.","SRC-005"],
+ F2:["Flow 2 · Hybrid","Merchant on the UPG gateway → authorization and clearing on Stratus.","SRC-005"],
+ F3:["Flow 3 · Hybrid Auth","Merchant on UPG → authorization on R-SWITCH → clearing on Stratus. The hand-off to Stratus clearing is not documented (OQ-09).","SRC-005"],
+ F4:["Flow 4 · Tandem Auth","Tandem merchant → authorization on Tandem → clearing on Stratus. Needs the INT-005 exception.","Session D.3"],
+ HUM:["Ops analyst approval","On a break, mismatch or anomaly the engine notifies ops and assembles masked example transactions and an RCA. Nothing is sent to Visa without analyst approval.","BR-015; DP-6"]
+};
+function T(s){return s.replace(/\{\{(\w+)(?:\|([^}]+))?\}\}/g,function(_,k,l){return '<span class="t" data-g="'+k+'">'+(l||k)+'</span>'})}
+
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+  var stage=$("#stage"), slides=$$("section",stage), cur=-1, step=0, SC={}, scale=1;
+  var pad=function(n){return (n<10?"0":"")+n};
+  slides.forEach(function(s){s.innerHTML=T(s.innerHTML)});
+  function fit(){scale=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform="translate(-50%,-50%) scale("+scale+")"}
+  addEventListener("resize",fit);fit();
+
+  /* definition card */
+  var def=$("#def");
+  function showDef(k,el){var g=G[k];if(!g)return;$(".lab",def).textContent="Definition";$("h5",def).textContent=g[0];$("p",def).textContent=g[1];$(".src",def).textContent="Source · "+g[2];
+    var sr=stage.getBoundingClientRect(),r=el.getBoundingClientRect(),x=(r.left-sr.left)/scale,y=(r.bottom-sr.top)/scale+12;
+    x=Math.max(24,Math.min(1920-504,x));def.style.left=x+"px";def.classList.add("open");
+    var h=def.offsetHeight;if(y+h>1050)y=(r.top-sr.top)/scale-h-12;def.style.top=y+"px"}
+  stage.addEventListener("click",function(e){var t=e.target.closest("[data-g]");if(t){e.stopPropagation();showDef(t.dataset.g,t)}else if(!e.target.closest("#def"))def.classList.remove("open")});
+
+  /* shared connector geometry: rect {x,y,w,h}; sides r l t b; offsets 0..1 along the side */
+  function anc(n,s,o){o=o==null?.5:o;return s==="r"?[n.x+n.w,n.y+n.h*o,1,0]:s==="l"?[n.x,n.y+n.h*o,-1,0]:s==="t"?[n.x+n.w*o,n.y,0,-1]:[n.x+n.w*o,n.y+n.h,0,1]}
+  function conn(a,b,as,bs,ao,bo){var p=anc(a,as,ao),q=anc(b,bs,bo),k=Math.max(30,Math.hypot(q[0]-p[0],q[1]-p[1])*.42);
+    return "M"+p[0]+","+p[1]+" C"+(p[0]+p[2]*k)+","+(p[1]+p[3]*k)+" "+(q[0]+q[2]*k)+","+(q[1]+q[3]*k)+" "+q[0]+","+q[1]}
+  function dress(svg){ /* arrowheads + labels, after paths are in the DOM */
+    $$("path.fe",svg).forEach(function(p){var L=p.getTotalLength(),e=p.getPointAtLength(L),b=p.getPointAtLength(L-3),ang=Math.atan2(e.y-b.y,e.x-b.x)*180/Math.PI,ns="http://www.w3.org/2000/svg";
+      var h=document.createElementNS(ns,"path");h.setAttribute("d","M0,0 L-10,-5 L-10,5 Z");h.setAttribute("transform","translate("+e.x+","+e.y+") rotate("+ang+")");h.setAttribute("class","fh");h.dataset.e=p.dataset.e;h.style.cssText=p.style.cssText;svg.appendChild(h);
+      if(p.dataset.l){var m=p.getPointAtLength(L*(+p.dataset.lp||.5)),t=document.createElementNS(ns,"text");t.setAttribute("x",m.x+(+p.dataset.lx||0));t.setAttribute("y",m.y+(+p.dataset.ly||-9));t.setAttribute("class","fl-t");t.dataset.e=p.dataset.e;t.style.cssText=p.style.cssText;t.textContent=p.dataset.l;svg.appendChild(t)}})}
+
+  /* ════════ 05 · composite code ════════ */
+  (function(){
+    var S=[
+      ["PID","Product ID","I^",2,0,"Card product of the transaction.","I^ = Visa Infinite. Others in scope: D^ Signature Preferred, C^ Signature, B^ Traditional Rewards, A^ Traditional.","Field 62.23"],
+      ["AFS","Account Funding Source","C",1,0,"Funding source of the account.","C = Credit. Every product in scope is credit.",""],
+      ["SQI","Spend Qualified Indicator","Q",1,0,"Spend-qualified value for the product; a space if the product is not subject to account-level processing.","Q here. Only Visa Infinite is subject to account-level processing, so only it splits into Q and N rates.",""],
+      ["Program","Fee Program Code","N002",4,1,"Product-agnostic IRF Base Fee Program. It also defines the criteria that must be met at clearing for the rate to be kept.","N002 is Visa's illustrative value. The real codes are S001 (Supermarket Credit) and R001 (Retail Credit).","Tag 8B"],
+      ["Discount","Fee Rate Discount","0150",4,1,"Net rate discount from IRF incentive programs, as a percentage with 3 implied decimals. All zeros if none.","0150 = 0.150 %. The S001 and R001 base rows all carry 0000.","Tag 8C"],
+      ["Rate","Fee Rate on Transaction Value","2450",4,1,"Percentage rate assessed if all qualifications are met at clearing, 3 implied decimals.","2450 = 2.450 %.","Tag 8D"],
+      ["Per txn","Fee Amount Per Transaction","000100",6,1,"Per-transaction amount assessed if qualifications are met at clearing, 3 implied decimals.","000100 = $0.100.","Tag 8E"]];
+    var R={S001:["Supermarket Credit · MCC 5411",[["I^ Q","Visa Infinite, spend qualified","2.000 % + $0.070"],["I^ N","Visa Infinite","1.650 % + $0.070"],["D^","Signature Preferred","2.000 % + $0.070"],["C^","Signature","1.650 % + $0.070"],["B^","Traditional Rewards","1.500 % + $0.070"],["A^","Traditional","1.500 % + $0.070"]]],
+           R001:["Retail Credit · MCC 5311, 5999",[["I^ Q","Visa Infinite, spend qualified","2.300 % + $0.100"],["I^ N","Visa Infinite","1.900 % + $0.100"],["D^","Signature Preferred","2.100 % + $0.100"],["C^","Signature","1.650 % + $0.100"],["B^","Traditional Rewards","1.650 % + $0.100"],["A^","Traditional","1.510 % + $0.100"]]]};
+    var sec=$("section.cc"),segs=$("#segs"),det=$("#segDet"),rates=$("#rates"),rk="S001";
+    segs.innerHTML=S.map(function(s,i){return '<div class="seg" data-i="'+i+'" style="--n:'+Math.max(s[3],2.4)+';--c:var(--'+(s[4]?"t":"v")+')"><small>'+(i+1)+' · '+s[0]+'</small><b>'+s[2]+'</b><i>len '+s[3]+'</i></div>'}).join("");
+    $$(".seg",segs).forEach(function(el){el.onclick=function(){step=+el.dataset.i+1;set(step);sync()}});
+    function drawRates(){rates.innerHTML='<div class="hd"><span class="lab">'+R[rk][0]+'</span>'+Object.keys(R).map(function(k){return '<button class="btn'+(k===rk?" on":"")+'" data-k="'+k+'">'+k+'</button>'}).join("")+'</div><table>'+R[rk][1].map(function(r){return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td></tr>"}).join("")+'</table>';
+      $$(".btn",rates).forEach(function(b){b.onclick=function(){rk=b.dataset.k;drawRates()}})}
+    function set(k){sec.classList.toggle("run",k>0);$$(".seg",segs).forEach(function(el,i){el.classList.toggle("lit",i===k-1)});
+      if(!k)det.innerHTML=T('<span class="lab">How it arrives</span><h3>One request tag out, five tags back</h3><p>The acquirer sends {{C1|C1 = Y}} in {{F111|Field 111, Dataset 04}} of the authorization request. Visa answers with a reason code {{C0}} and, when it is 000, the fee tags {{T8|80, 8B, 8C, 8D, 8E}}. Parts 1–3 are existing fields; parts 4–7 are new.</p><div class="chips"><span class="chip" style="--c:var(--v)">1–3 existing</span><span class="chip" style="--c:var(--t)">4–7 new</span><span class="chip">Step through with → or click a part</span></div>');
+      else{var s=S[k-1];det.innerHTML='<span class="lab">Part '+k+' of 7</span><h3>'+s[1]+'</h3><p>'+s[5]+'</p><p style="color:var(--ink)">'+s[6]+'</p><div class="chips"><span class="chip" style="--c:var(--'+(s[4]?"t":"v")+')">'+(s[4]?"New field":"Existing field")+'</span><span class="chip">'+s[3]+' character'+(s[3]>1?"s":"")+'</span>'+(s[7]?'<span class="chip">Arrives in '+s[7]+'</span>':"")+'</div>'}}
+    drawRates();SC.cc={steps:function(){return 7},enter:function(){set(0)},set:function(k){set(k)}};
+  })();
+
+  /* ════════ composite → fee string → bill · decoder → report name ════════
+     Fee-string layout and identifier naming are illustrative: the format is open (OQ-11) and the decoder is unowned (OQ-12). */
+  (function(){
+    var PG={S001:["Supermarket","Base Fee Supermarket Credit",.07,[2.000,1.650,2.000,1.650,1.500,1.500]],R001:["Retail","Base Fee Retail Credit",.10,[2.300,1.900,2.100,1.650,1.650,1.510]]};
+    var PR=[["I^","Q","Infinite","Visa Infinite","I^ Q"],["I^","N","Infinite","Visa Infinite","I^ N"],["D^","^","SignaturePreferred","Visa Signature Preferred","D^"],["C^","^","Signature","Visa Signature","C^"],["B^","^","TraditionalRewards","Visa Traditional Rewards","B^"],["A^","^","Traditional","Visa Traditional","A^"]];
+    var AM=[25,100,250],DS=[[0,"None"],[.15,"0.150 % · e.g. DCAP"]],ds=0,pg="R001",pr=0,am=100,pick=$("#trPick"),cols=$("#trCols");
+    function z(n,l){n=""+Math.round(n*1000);while(n.length<l)n="0"+n;return n}
+    function draw(){
+      var P=PG[pg],p=PR[pr],rate=P[3][pr],per=P[2],d8=z(ds,4),r8=z(rate,4),a8=z(per,6),fee=am*(rate-ds)/100+per,
+          id="Credit_"+P[0]+"_"+p[2]+(p[1]==="N"?"_NonSQ":""),sq={Q:"Spend qualified",N:"Not spend qualified","^":"Not applicable (space)"}[p[1]];
+      var seg='<span style="--f:2;--c:var(--v)">'+p[0]+'</span><span style="--f:1;--c:var(--v)">C</span><span style="--f:1;--c:var(--v)">'+p[1]+'</span><span style="--f:4;--c:var(--t)">'+pg+'</span><span style="--f:4;--c:var(--t)">'+d8+'</span><span style="--f:4;--c:var(--t)">'+r8+'</span><span style="--f:6;--c:var(--t)">'+a8+'</span>';
+      pick.innerHTML='<span class="lab">Program</span>'+Object.keys(PG).map(function(k){return '<button class="btn'+(k===pg?" on":"")+'" data-g1="'+k+'">'+k+' · '+PG[k][0]+'</button>'}).join("")+'<span class="sp"></span><span class="lab">Product</span>'+
+        PR.map(function(x,i){return '<button class="btn'+(i===pr?" on":"")+'" data-g2="'+i+'">'+x[4]+'</button>'}).join("")+'<span class="sp"></span><span class="lab">Purchase</span>'+AM.map(function(a){return '<button class="btn'+(a===am?" on":"")+'" data-g3="'+a+'">$'+a+'</button>'}).join("")+'<span class="sp"></span><span class="lab">Incentive</span>'+DS.map(function(d,i){return '<button class="btn'+(d[0]===ds?" on":"")+'" data-g4="'+i+'">'+d[1]+'</button>'}).join("");
+      cols.innerHTML=T('<div class="card"><span class="lab">1 · Authorization response</span><h4>Visa returns the composite</h4><div class="fs">'+seg+'</div>'+
+        '<table><tr><td>C0</td><td>Reason code</td><td>000</td></tr><tr><td>8B</td><td>Fee program</td><td>'+pg+'</td></tr><tr><td>8C</td><td>Incentive discount</td><td>'+d8+'</td></tr><tr><td>8D</td><td>Rate on value</td><td>'+r8+'</td></tr><tr><td>8E</td><td>Amount per transaction</td><td>'+a8+'</td></tr></table>'+
+        '<p class="sm">'+p[3]+', credit, at a '+P[0].toLowerCase()+' merchant. Visa guarantees '+rate.toFixed(3)+' % + $'+per.toFixed(3)+(ds?', with a '+ds.toFixed(3)+' % incentive discount,':'')+' if clearing conditions are met.</p></div>'+
+        '<div class="card"><span class="lab">2 · Submission and billing</span><h4>Stratus passes it on as a {{feestring|fee string}}</h4><div class="fs">'+seg+'</div><p class="sm" style="margin-top:4px">Illustrative layout. The real format is still open (OQ-11).</p>'+
+        '<table><tr><td></td><td>Purchase amount</td><td>$'+am.toFixed(2)+'</td></tr><tr><td>'+r8+'</td><td>× '+rate.toFixed(3)+' % rate</td><td>$'+(am*rate/100).toFixed(3)+'</td></tr><tr><td>'+d8+'</td><td>− '+ds.toFixed(3)+' % incentive discount</td><td'+(ds?' style="color:var(--a)"':'')+'>−$'+(am*ds/100).toFixed(3)+'</td></tr><tr><td>'+a8+'</td><td>+ per transaction</td><td>$'+per.toFixed(3)+'</td></tr><tr class="tot"><td>{{BK110}}</td><td>Interchange billed</td><td>$'+fee.toFixed(3)+'</td></tr></table>'+
+        '<div class="was"><b>Today:</b> Stratus qualifies → {{mnemonic}} → Settlement looks up the rate → {{BK100}}.</div><p class="sm" style="margin-top:8px">Assumes the rate is quoted before the discount. To confirm with Visa.</p></div>'+
+        '<div class="card"><span class="lab">3 · Reporting</span><h4>The {{decoder|lookup decoder}} turns it into a qualification name</h4>'+
+        '<table><tr><td>'+p[0]+'</td><td>Product</td><td>'+p[3]+'</td></tr><tr><td>C</td><td>Funding source</td><td>Credit</td></tr><tr><td>'+p[1]+'</td><td>Spend indicator</td><td>'+sq+'</td></tr><tr><td>'+pg+'</td><td>Fee program</td><td>'+P[1]+'</td></tr></table>'+
+        '<span class="idc">'+id+'</span><div class="rpt"><div><span>Qualification</span><span>Fee rate</span><span>Unit fee</span><span>Interchange</span></div><div><span>'+id+'</span><span>'+(rate-ds).toFixed(3)+' %</span><span>$'+per.toFixed(3)+'</span><span>$'+fee.toFixed(3)+'</span></div></div>'+
+        '<p class="sm">Shown on {{ANS13|ANS13, ANS16, ACT10}} and statements. Naming pattern is illustrative; two different composites must never share a name.</p></div>');
+      $$("button",pick).forEach(function(b){b.onclick=function(){if(b.dataset.g1)pg=b.dataset.g1;else if(b.dataset.g2)pr=+b.dataset.g2;else if(b.dataset.g4)ds=DS[+b.dataset.g4][0];else am=+b.dataset.g3;draw()}})}
+    draw();
+  })();
+
+  /* ════════ 06 · architecture flow ════════ */
+  (function(){
+    var map=$("#fmap"),ctl=$("#fctl"),cap=$("#fcap"),flow=1,scn="ok",seq=[],tok=0,timer=null,playOn=false;
+    var SUM={ok:"Visa returns the composite, Chase bills from it at submission, clearing confirms it, and the merchant report and every recon check agree.",bau:"Visa does not return a composite, so the transaction takes today's route, unchanged. Nothing on the composite path is touched.",ba7:"Billed from the composite at submission, then Visa reclassifies at clearing. The BA7 adjustment is posted, reported and reconciled.",brk:"Visa settles at a different rate with no BA7 to explain it. Check 2 fails and an analyst-approved case goes to Visa."};
+    var N={
+      F1:{x:0,y:28,w:176,h:54,t:"Flow 1",s:"Core merchant",g:"F1",c:"v"},
+      F2:{x:0,y:112,w:176,h:54,t:"Flow 2",s:"UPG · Stratus adapter",g:"F2",c:"v"},
+      F3:{x:0,y:214,w:176,h:54,t:"Flow 3",s:"UPG · Reno adapter",g:"F3",c:"v"},
+      F4:{x:0,y:310,w:176,h:54,t:"Flow 4",s:"Tandem merchant",g:"F4",c:"v"},
+      SA:{x:250,y:70,w:190,h:54,t:"Stratus auth",s:"Flows 1–2",g:"Stratus",c:"v"},
+      RS:{x:250,y:214,w:190,h:54,t:"R-SWITCH auth",s:"Flow 3",g:"RSW",c:"v"},
+      TA:{x:250,y:310,w:190,h:54,t:"Tandem auth",s:"INT-005 exception",g:"Tandem",c:"v"},
+      VIP:{x:514,y:170,w:176,h:76,t:"Visa V.I.P.",s:"qualifies at<br>authorization",g:"VIP",c:"p",k:"ext"},
+      DEC:{x:764,y:181,w:156,h:54,t:"C0 = 000 ?",s:"auth platform reads",g:"C0",c:"t",k:"dec"},
+      SUB:{x:990,y:76,w:200,h:68,t:"Stratus submission",s:"no Chase qualification<br>no mnemonic · fee string",g:"feestring",c:"t"},
+      BAU:{x:990,y:296,w:200,h:84,t:"Today's route",s:"Chase qualification →<br>mnemonic → BK100 · ILDR<br>TC 33 CAS recon",g:"BAU",c:"a"},
+      STL:{x:1262,y:0,w:190,h:54,t:"itSettlement",s:"bills under BK110",g:"STL",c:"t"},
+      REP:{x:1538,y:0,w:190,h:54,t:"Merchant reporting",s:"decoder → billing ID",g:"REP",c:"t"},
+      ADJ:{x:1412,y:92,w:186,h:54,t:"BA7 reclass advice",s:"settled rate → Settlement",g:"BA7",c:"p"},
+      CLR:{x:1262,y:184,w:190,h:54,t:"Stratus clearing",s:"TCR 6 pos 75 = Y",g:"TCR6",c:"t"},
+      B2:{x:1538,y:184,w:190,h:54,t:"Visa BASE II",s:"validates at clearing",g:"B2",c:"p",k:"ext"},
+      IAE:{x:764,y:440,w:964,h:104,t:"Interchange assurance engine · Snowflake",g:"IAE",c:"v",k:"iae"},
+      HUM:{x:500,y:462,w:200,h:60,t:"Ops analyst approves",s:"card numbers masked",g:"HUM",c:"r"},
+      VC:{x:250,y:462,w:186,h:60,t:"Case to Visa",s:"via CSM channel",g:"HUM",c:"r",k:"ext"}
+    };
+    var E=[
+      ["f1","F1","SA","r","l",.5,.35,"t"],["f2","F2","SA","r","l",.5,.7,"t"],["f3","F3","RS","r","l",.5,.5,"t"],["f4","F4","TA","r","l",.5,.5,"t"],
+      ["sa","SA","VIP","r","l",.5,.3,"t"],["rs","RS","VIP","r","l",.5,.6,"t"],["ta","TA","VIP","r","l",.5,.85,"t"],
+      ["resp","VIP","DEC","r","l",.5,.5,"t","0110"],
+      ["yes","DEC","SUB","r","l",.3,.5,"t","000",.3,-26],["no","DEC","BAU","r","l",.7,.5,"a","007 · 002 · 006 · none"],
+      ["stl","SUB","STL","r","l",.3,.5,"t"],["clr","SUB","CLR","r","l",.7,.5,"t"],["b2","CLR","B2","r","l",.5,.5,"t"],
+      ["adj","B2","ADJ","t","b",.2,.75,"p","BA7",.5,30],["adjstl","ADJ","STL","l","b",.5,.6,"p"],["rep","STL","REP","r","l",.5,.5,"t"],["adjrep","ADJ","REP","t","b",.7,.3,"p"],
+      ["hum","IAE","HUM","l","r",.5,.5,"r"],["case","HUM","VC","l","r",.5,.5,"r"]];
+    var FEED=[["fa","M842,235 V440","v","promised",.6],["fs","M1262,27 H1228 V440","v","billed",.75],["fb","M1660,238 V440","v","settled",.5],["fj","M1490,146 V440","v","adjustment",.72]];
+
+    function build(){
+      var svg='<svg viewBox="0 0 1728 560">'+E.map(function(e){return '<path class="fe" data-e="'+e[0]+'" style="--c:var(--'+e[7]+')" d="'+conn(N[e[1]],N[e[2]],e[3],e[4],e[5],e[6])+'"'+(e[8]?' data-l="'+e[8]+'"'+(e[9]?' data-lp="'+e[9]+'" data-lx="'+e[10]+'" data-ly="4"':""):"")+'/>'}).join("")+
+        FEED.map(function(f){return '<path class="fe feed" data-e="'+f[0]+'" style="--c:var(--'+f[2]+')" d="'+f[1]+'" data-l="'+f[3]+'" data-lp="'+f[4]+'" data-lx="-8" data-ly="4"/>'}).join("")+'<g id="pks"></g></svg>';
+      map.innerHTML=svg+Object.keys(N).map(function(id){var n=N[id];
+        return '<div class="fn '+(n.k||"")+'" data-n="'+id+'" data-g="'+n.g+'" style="left:'+n.x+'px;top:'+n.y+'px;width:'+n.w+'px;height:'+n.h+'px;--c:var(--'+n.c+')"><b>'+n.t+'</b>'+(n.k==="iae"?'<div class="cks"><div class="ck" data-c="1"><b>1</b>billed = promised</div><div class="ck" data-c="2"><b>2</b>settled = promised</div><div class="ck" data-c="3"><b>3</b>adjustment = reclass</div><div class="ck" data-c="4"><b>4</b>promised = expected</div></div>':'<span>'+n.s+'</span>')+'</div>'}).join("");
+      $$("#fmap .fl-t").forEach(function(t){});
+      dress($("svg",map));
+      $$('.fl-t',map).forEach(function(t){if(/^f[asbj]$/.test(t.dataset.e))t.style.textAnchor="end"});
+    }
+    var FL={1:["Flow 1 · Core","Core merchant, authorized and cleared on Stratus."],2:["Flow 2 · UPG → Stratus","UPG merchant routed to Stratus through the UPG Stratus adapter."],3:["Flow 3 · UPG → R-SWITCH","UPG merchant authorized on R-SWITCH through the Reno adapter, cleared on Stratus."],4:["Flow 4 · Tandem","Tandem merchant authorized on Tandem, cleared on Stratus. Needs the INT-005 exception."]};
+    var SCN={ok:"000 · Composite",bau:"007 · Fallback",ba7:"BA7 · Reclass",brk:"Recon break"};
+    function mk(){
+      var F="F"+flow,A=flow<3?"SA":flow===3?"RS":"TA",ea={SA:"sa",RS:"rs",TA:"ta"}[A],an=N[A].t.replace(" auth",""),ho=flow>2?" The hand-off from "+an+" to Stratus clearing is not documented yet (OQ-09).":"";
+      var s=[
+        {n:[F],e:[],t:"A card-present purchase enters on "+FL[flow][0],d:FL[flow][1],p:"Visa consumer credit · card present · MCC 5311 (department store)"},
+        {n:[A],e:["f"+flow],t:an+" checks eligibility",d:"U.S. domestic, Visa consumer credit product in scope, MCC 5411 / 5311 / 5999, card present, processing code 00. Eligible, so it will ask for the composite.",p:"RULE-001 → eligible"},
+        {n:["VIP"],e:[ea],t:"Authorization request asks Visa for the composite",d:"The request carries the new dataset in Field 111 with Request ICC set. Visa evaluates qualification now, at authorization.",p:"0100 · Field 111 · Dataset 04 · C1 = Y",k:"0100 C1=Y"}];
+      if(scn==="bau"){s.push({n:["DEC"],e:["resp"],t:"Visa answers: qualification criteria not met",d:"The response carries a reason code but no composite tags. 002 (system error), 006 (invalid jurisdiction), a malformed composite or no response are treated the same way.",p:"0110 · C0 = 007 · no composite tags",k:"C0=007"},
+        {n:["BAU"],e:["no"],t:"The transaction takes today's route, unchanged",d:"Chase qualification, mnemonic, BK100, ILDR downgrade codes, and the mnemonic-based TC 33 CAS recon. Clearing sends a space in TCR 6 pos 75. The authorization outcome was never touched.",p:"mnemonic → BK100 · TCR 6 pos 75 = space"});return s}
+      s.push({n:["DEC"],e:["resp"],t:"Visa returns the composite with reason code 000",d:"Program R001, no incentive discount, 2.300 % plus $0.100 per transaction: the rate Visa guarantees if clearing conditions are met. "+an+" retains it with the transaction.",p:"0110 · C0 = 000 · 80 = 22 · 8B = R001 · 8C = 0000 · 8D = 2300 · 8E = 000100",k:"C0=000 + composite"},
+        {n:["SUB"],e:["yes"],t:"Submission skips Chase qualification",d:"No interchange level, no mnemonic for this program. The composite is written into the submission summary as a fee string."+ho,p:"fee string · I^ C Q · R001 · 0000 · 2300 · 000100  (format open, OQ-11)",k:"fee string"},
+        {n:["STL"],e:["stl"],t:"itSettlement bills the merchant at submission",d:"Priced from the fee string under the composite service code, in the same cycle as today and before the clearing result returns. Never billed under both BK100 and the composite code.",p:"BK110 (proposed) · 2.300 % + $0.100",k:"BK110"},
+        {n:["CLR"],e:["clr"],t:"Clearing tells Visa the composite was requested",d:"Request ICC = Y in TCR 6 position 75, sent only because the approved authorization returned C0 = 000.",p:"TC 05 · TCR 6 pos 75 = Y",k:"TCR 6 = Y"});
+      if(scn==="ba7"){s.push({n:["B2"],e:["b2"],t:"Visa's clearing checks fail",d:"For example the purchase date is more than one day from the authorization date. Visa reclassifies the transaction to the Non-Qualified Base Fee Program.",p:"clearing qualification not met",k:"TCR 6 = Y"},
+        {n:["ADJ"],e:["adj"],t:"A reclassification advice arrives with reason BA7",d:"It carries the settled fee program, discount, rate and per-transaction amount, not a dollar difference. Stratus matches it to the original transaction and passes the settled values to Settlement.",p:"TC 04 · TCR 9 · BA7 · settled fee fields",k:"BA7"},
+        {n:["STL"],e:["adjstl"],t:"itSettlement calculates the difference and adjusts",d:"Settled fee minus what it billed under BK110, posted under BK104 in the cycle the reclass is received. The merchant's final interchange equals Visa's settled fee.",p:"BK104 · adjustment = settled fee − billed (BK110)",k:"adjustment"},
+        {n:["REP"],e:["rep","adjrep"],t:"Reports show the identifier and the adjustment",d:"The lookup decoder turns the composite into a readable billing identifier; the BA7 adjustment appears with the settled program and rate.",p:"Credit_Retail_Infinite · + BA7 adjustment line",k:"billing ID"},
+        {n:["IAE"],e:["fa","fs","fb","fj"],t:"The assurance engine reconciles all four values",d:"Billed equals promised; settled differs from promised but a BA7 explains it; the posted adjustment equals the reclass; the composite matches what our rules expected.",p:"1 pass · 2 pass (BA7) · 3 pass · 4 pass",c:{1:"ok",2:"ok",3:"ok",4:"ok"}});return s}
+      if(scn==="brk"){s.push({n:["B2"],e:["b2"],t:"Visa settles at a different rate, with no BA7",d:"The settled values in the clearing and settlement advice do not match the composite, and no reclassification advice explains why.",p:"TC 33 TCR 4 / TCR E · settled ≠ promised · no BA7",k:"TCR 6 = Y"},
+        {n:["IAE"],e:["fa","fs","fb"],t:"Check 2 fails: a Visa-side break",d:"Billed equals promised, so Chase's side is clean. The engine notifies ops and assembles masked example transactions and a root-cause analysis.",p:"1 pass · 2 FAIL · 3 n/a · 4 pass",c:{1:"ok",2:"fail",3:"na",4:"ok"}},
+        {n:["HUM"],e:["hum"],t:"An analyst reviews the case",d:"Nothing goes to Visa without approval. Card numbers are masked in every output.",p:"case draft · masked examples · RCA",k:"case draft"},
+        {n:["VC"],e:["case"],t:"The approved case goes to Visa",d:"Submitted manually through the Visa CSM channel. A break on check 1 or 3 would have been a Chase-side defect instead, never a Visa case.",p:"approved Visa case",k:"Visa case"});return s}
+      s.push({n:["B2"],e:["b2"],t:"Visa validates and settles at the returned rate",d:"MCC, entry mode, card-present indicator and purchase date all pass. No reclassification, so no billing adjustment. Settled values come back in TCR E and TC 33 TCR 4.",p:"qualifications met · settled = promised",k:"TCR 6 = Y"},
+        {n:["REP"],e:["rep"],t:"The merchant sees the Visa program and rate",d:"The lookup decoder turns the composite parts into a unique, readable billing identifier on ANS13, ANS16, ACT10 and statements, matching what was billed.",p:"Credit_Retail_Infinite · 2.300 % + $0.100",k:"billing ID"},
+        {n:["IAE"],e:["fa","fs","fb"],t:"The assurance engine reconciles the transaction",d:"Billed equals promised, settled equals promised, and the composite matches the program and rate our table-driven rules expected. No adjustment, so check 3 does not apply.",p:"1 pass · 2 pass · 3 n/a · 4 pass",c:{1:"ok",2:"ok",3:"na",4:"ok"}});
+      return s}
+
+    function controls(){
+      ctl.innerHTML='<span class="lab">Entry</span>'+[1,2,3,4].map(function(f){return '<button class="btn'+(f===flow?" on":"")+'" data-f="'+f+'">'+FL[f][0]+'</button>'}).join("")+'<span class="sp"></span><span class="lab">Outcome</span>'+
+        Object.keys(SCN).map(function(k){return '<button class="btn'+(k===scn?" on":"")+'" data-s="'+k+'">'+SCN[k]+'</button>'}).join("")+'<span class="fill"></span>'+
+        (playOn?'<button class="btn" data-act="replay">'+(timer?"Pause ❚❚":"Replay ↻")+'</button>':"")+'<button class="btn tog'+(playOn?" on":"")+'" data-act="mode"><i></i>Play</button>';
+      $$("button",ctl).forEach(function(b){b.onclick=function(){
+        if(b.dataset.f){flow=+b.dataset.f;restart()}else if(b.dataset.s){scn=b.dataset.s;restart()}
+        else if(b.dataset.act==="mode"){playOn=!playOn;restart()}
+        else if(timer){stop();controls()}else{step=0;apply(0);play()}}})}
+    /* Play off: the whole path for this entry + outcome lights at once. Play on: it runs step by step. */
+    function restart(){stop();seq=mk();step=0;if(playOn){apply(0);play()}else showAll();controls();sync()}
+    function showAll(){apply(seq.length);map.classList.add("all");$$(".fn.lit",map).forEach(function(el){el.classList.remove("lit");el.classList.add("done")});
+      cap.innerHTML='<div><div class="no">'+pad(seq.length)+'<small>STEPS</small></div></div><div><h4>'+FL[flow][0]+' · '+SCN[scn]+'</h4><p>'+SUM[scn]+'</p></div><div class="pay"><span class="lab">How to use</span><code style="color:var(--ink2)">Pick an entry and an outcome to light its path. Turn Play on to follow it step by step.</code></div>'}
+    function apply(k){tok++;map.classList.remove("all");$("#pks",map).innerHTML="";
+      var ln={},dn={},le={},de={},ck=null,i;
+      for(i=0;i<k;i++){var st=seq[i],last=i===k-1;st.n.forEach(function(x){(last?ln:dn)[x]=1});st.e.forEach(function(x){(last?le:de)[x]=1});if(st.c)ck=st.c}
+      map.classList.toggle("run",k>0);
+      $$(".fn",map).forEach(function(el){var id=el.dataset.n;el.classList.toggle("lit",!!ln[id]);el.classList.toggle("done",!!dn[id]&&!ln[id])});
+      $$("[data-e]",map).forEach(function(el){el.classList.toggle("on",!!(le[el.dataset.e]||de[el.dataset.e]))});
+      $$(".ck",map).forEach(function(el){el.className="ck"+(ck?" "+ck[el.dataset.c]:"")});
+      if(!k)cap.innerHTML='<div><div class="no">'+pad(seq.length)+'<small>STEPS</small></div></div><div><h4>'+FL[flow][0]+' · '+SCN[scn]+'</h4><p>Press → to step through, or Replay to run it. Change the entry flow or the outcome above to see a different path. Click any box for its definition.</p></div><div class="pay"><span class="lab">What the transaction carries</span><code>shown here at each step</code></div>';
+      else{var s=seq[k-1];cap.innerHTML='<div><div class="no">'+pad(k)+'<small>OF '+pad(seq.length)+'</small></div></div><div><h4>'+s.t+'</h4><p>'+s.d+'</p></div><div class="pay"><span class="lab">What the transaction carries</span><code>'+s.p+'</code></div>'}}
+    function travel(k){var st=seq[k-1];if(!st.e.length)return apply(k);var my=++tok,g=$("#pks",map),D=820,t0=null;g.innerHTML="";
+      var ps=st.e.map(function(id,i){var p=$('path.fe[data-e="'+id+'"]',map);$$('[data-e="'+id+'"]',map).forEach(function(el){el.classList.add("on")});
+        g.insertAdjacentHTML("beforeend",'<g class="pk" style="'+p.style.cssText+'"><circle r="6.5"/>'+(i===0&&st.k?'<text x="12" y="-10">'+st.k+'</text>':"")+'</g>');return [p,p.getTotalLength(),g.lastChild]});
+      map.classList.add("run");$$(".fn.lit",map).forEach(function(el){el.classList.remove("lit");el.classList.add("done")});
+      requestAnimationFrame(function f(ts){if(my!==tok)return;t0=t0||ts;var u=Math.min(1,(ts-t0)/D),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+        ps.forEach(function(x){var pt=x[0].getPointAtLength(x[1]*e);x[2].setAttribute("transform","translate("+pt.x+","+pt.y+")")});
+        if(u<1)requestAnimationFrame(f);else apply(k)})}
+    function play(){if(step>=seq.length){step=0;apply(0)}
+      function tick(){if(step>=seq.length){stop();controls();return}step++;travel(step);sync()}
+      timer=setInterval(tick,2600);controls();tick()}
+    function stop(){if(timer){clearInterval(timer);timer=null}}
+    build();seq=mk();controls();
+    SC.flow={steps:function(){return playOn?seq.length:0},enter:function(){stop();seq=mk();playOn?apply(0):showAll();controls()},
+      set:function(k,anim){stop();controls();if(!playOn)return showAll();anim?travel(k):apply(k)},
+      cfg:function(f,s,p){flow=f;scn=s;playOn=!!p;seq=mk();controls()}};
+  })();
+
+  /* ════════ 08 · deliverables ════════ */
+  (function(){
+    var D={
+     "DEL-001":{c:"t",x:610,y:150,w:470,h:250,n:"Composite interchange · Core flows (Flows 1–2)",v:"Core and UPG→Stratus merchants are billed at Visa's guaranteed rate, with BA7 reclasses adjusted correctly. Builds the shared submission, clearing and billing path the other flows reuse.",
+       tg:"April 2027 release · PI pending",sz:"Sizing pending (OQ-17)",dp:"Standalone release. Go-live gated by recon checks 1–3 and Visa certification.",
+       fr:[["Boarding","FR-001","A new service code for composite-billed interchange (proposed BK110) defined in Settlement before the first live transaction","Must"],["Boarding","FR-002","Requesting the composite switchable on/off per flow (and per merchant population if Visa's rollout requires) without a code release","Must"],
+        ["Processing","FR-003","For eligible transactions, Stratus authorization requests the composite (C1 = Y)","Must"],["Processing","FR-004","Stratus authorization reads and retains C0 and Tags 80, 8B–8E and links them to the transaction","Must"],["Processing","FR-005","Via UPG (Flow 2), the Stratus request and response carry whatever composite data UPG needs (none expected; OQ-10)","Should"],
+        ["Processing","FR-006","For C0 = 000, submission does not apply Chase qualification or assign a mnemonic for S001 / R001","Must"],["Processing","FR-007","For C0 = 000, the composite values pass to Settlement in the submission summary as a fee string","Must"],["Processing","FR-008","Clearing sends Request ICC = Y (TCR 6 pos 75) only when the approved authorization returned C0 = 000; otherwise space","Must"],
+        ["Processing","FR-009","Composite fields in TCR E, TC 33 TCR 4 (CAS) and TC 04 TCR 9 are received and stored with the transaction","Must"],["Processing","FR-010","On BA7, Stratus matches the advice to the original transaction and sends the settled fee fields to Settlement","Must"],["Processing","FR-011","Any transaction with C0 ≠ 000, a missing or malformed composite, or no response follows today's route unchanged","Must"],
+        ["Billing","FR-012","Settlement bills merchant interchange from the fee string under the composite service code at submission, same cycle as today","Must"],["Billing","FR-013","Settlement calculates the BA7 adjustment (settled fee − billed) and posts it to the merchant's billing under BK104 in the cycle the reclass is received","Must"],["Billing","FR-014","A transaction is never billed under both BK100 and the composite service code","Must"],
+        ["Reporting","FR-015","Composite, billed, settled and BA7 values are made available to the assurance engine daily","Must"],["Reporting","FR-016","Mnemonic-based TC 33 CAS recon continues for C0 007 and all other programs","Must"],
+        ["Support","FR-017","Client service can see whether a transaction was composite-billed or today's route, the composite values and any BA7 adjustment","Should"],
+        ["Compliance","FR-018","New Stratus call paths follow the PAT-001 circuit-breaker rule","Must"],["Compliance","FR-019","Composite fields classified under JPMC data classification; no new cardholder data stored beyond today","Must"]],
+       ru:[["RULE-001","Eligibility: U.S. domestic; Visa consumer credit product in scope; MCC 5411 / 5311 / 5999; card present; processing code 00 → request composite (C1 = Y)"],["RULE-002","Successful composite: C0 = 000 and 8B–8E present and valid → no mnemonic; fee string; BK110; TCR 6 pos 75 = Y"],["RULE-003","Not successful: C0 002 / 006 / 007, composite missing or malformed, or no response → today's route; TCR 6 pos 75 = space"],["RULE-004","MVV / EVV present (Field 62.20 or 126.18) → Visa ignores the request; today's route"],["RULE-005","Reclass: TC 04 TCR 9 with BA7 → settled values sent to Settlement, which calculates settled − billed and posts the adjustment (BK104)"]]},
+     "DEL-002":{c:"v",x:1260,y:0,w:468,h:170,n:"Composite interchange · R-SWITCH flow (Flow 3)",v:"UPG merchants authorized on R-SWITCH get the same composite pricing, using the clearing and billing path built in DEL-001.",tg:"Before Oct 2027 · PI pending",sz:"Sizing pending (OQ-09)",dp:"Requires DEL-001 first.",
+       fr:[["Processing","FR-020","R-SWITCH authorization requests the composite for eligible transactions","Must"],["Processing","FR-021","R-SWITCH reads and retains C0 and Tags 80, 8B–8E","Must"],["Processing","FR-022","R-SWITCH passes C0 and the composite with the auth result to Stratus for submission and clearing","Must"],["Processing","FR-023","Transactions without a successful composite follow today's route","Must"],["Reporting","FR-024","Flow identifier available to the assurance engine so recon breaks can be traced to the flow","Should"],["Compliance","FR-025","No new cardholder data stored in the hand-off beyond today","Must"]],
+       ru:[["Note","RULE-001 to RULE-004 apply. R-SWITCH Field 111 support and the hand-off to Stratus clearing are not documented (OQ-09)."]]},
+     "DEL-003":{c:"v",x:1260,y:206,w:468,h:170,n:"Composite interchange · Tandem flow (Flow 4)",v:"Tandem-authorized merchants get the same composite pricing, using the clearing and billing path built in DEL-001.",tg:"Before Oct 2027 · PI pending",sz:"Sizing pending (OQ-09)",dp:"Requires DEL-001 first, and the INT-005 architecture exception.",
+       fr:[["Processing","FR-026","Tandem authorization messages request the composite for eligible transactions","Must"],["Processing","FR-027","Tandem reads and retains C0 and Tags 80, 8B–8E","Must"],["Processing","FR-028","Tandem passes C0 and the composite with the auth result to Stratus for submission and clearing","Must"],["Processing","FR-029","Transactions without a successful composite follow today's route","Must"],["Compliance","FR-030","Change covered by an approved INT-005 architecture exception before build","Must"]],
+       ru:[["Note","RULE-001 to RULE-004 apply. Tandem Field 111 support and the hand-off to Stratus clearing are not documented (OQ-09)."]]},
+     "DEL-004":{c:"p",x:1260,y:412,w:468,h:180,n:"Merchant reporting & communication",v:"Merchants see a clear, unique program-and-rate identifier for composite-billed transactions that matches what they were billed, and are told in advance that their reporting will change.",tg:"Before Oct 2027 · PI pending",sz:"Sizing pending",dp:"Requires DEL-001 data. Merchant notice before 23 Apr 2027.",
+       fr:[["Boarding","FR-031","A lookup decoder maps PID, AFS, SQI and Fee Program Code to readable names, maintained per Visa release","Must"],["Processing","FR-032","Each composite-billed transaction gets a unique billing identifier built from the decoded parts (e.g. Credit_Retail_Infinite)","Must"],["Processing","FR-033","Unknown composite values show the raw program code and raise an alert","Should"],
+        ["Reporting","FR-034","ANS13, ANS16, ACT10 and statements show the billing identifier and rate for composite-billed transactions","Must"],["Reporting","FR-035","BA7 adjustments appear in reporting with the settled program and rate","Must"],["Reporting","FR-036","The meaning of the downgrade reason code and text for composite-billed transactions is defined and applied","Should"],
+        ["Support","FR-037","Affected merchants receive advance notice that their reporting will change","Should"],["Support","FR-038","Client service has a playbook explaining billing identifiers, BA7 adjustments and 007 cases","Should"]],
+       ru:[["RULE-006","Identifier uniqueness: two different composite combinations must produce different billing identifiers"]]},
+     "DEL-005":{c:"a",x:0,y:330,w:420,h:230,n:"Interchange assurance & composite recon",v:"Replaces the recon control that breaks for composite-billed transactions and independently checks Visa's qualification, so Chase can trust and evidence the interchange it bills.",tg:"April 2027 (full engine, per PO)",sz:"Likely L / XL",dp:"Recon checks 1–3 are a prerequisite for switching on DEL-001, 002 and 003.",
+       fr:[["Boarding","FR-039","Visa qualification rules for S001 / R001 captured as table-driven rules, versioned per Visa release and approved by a person before use","Must"],["Processing","FR-040","Daily check 1: billed (Settlement) = promised (auth composite) for every composite-billed transaction","Must"],["Processing","FR-041","Daily check 2: settled (TC 33 TCR 4 / TCR E) = promised, unless a BA7 was received","Must"],["Processing","FR-042","Daily check 3: posted adjustment = BA7 settled fee − auth composite","Must"],["Processing","FR-043","Check 4: each composite compared with the rules-expected program and rate","Must"],
+        ["Processing","FR-044","Release check. When a Visa release changes the rules, permutations of qualifying elements are run through the old and new rules table and only the published changes may differ. Once live, check 4 results are reviewed periodically by unique combination, with volume, to find patterns that warrant a case","Must"],["Processing","FR-045","Merchant rate anomalies against history detected, with models suggesting contributing factors","Should"],["Processing","FR-046","On a break, mismatch or anomaly: notify ops, assemble masked examples and an RCA, hold for analyst approval before anything is sent to Visa","Must"],
+        ["Reporting","FR-047","Ops dashboard: daily recon completeness, breaks by check, 000 / 007 rates, BA7 rate, open Visa cases","Must"],["Compliance","FR-048","Card numbers masked in all recon outputs, alerts and Visa cases","Must"],["Compliance","FR-049","Anomaly models and the agent approved under model risk / AI governance before production","Must"],["Compliance","FR-050","Recon evidence retained ≥ 7 years","Must"]],
+       ru:[["RULE-007","Chase-side break: check 1 or 3 fails → internal defect raised; not a Visa case"],["RULE-008","Visa-side break: check 2 fails with no BA7, or check 4 fails → Visa case prepared; sent only after analyst approval"]]},
+     "DEL-006":{c:"p",x:0,y:40,w:420,h:210,n:"Visa certification & readiness",v:"Chase is enrolled and certified so the composite can be used in production from 23–24 April 2027.",tg:"Before 23 Apr 2027",sz:"Size S",dp:"Prerequisite for go-live of DEL-001, 002 and 003.",
+       fr:[["Boarding","FR-051","Submit Visa's Global Testing and Activation Questionnaire by 29 Jan 2027","Must"],["Boarding","FR-052","Confirm Chase's enrolment in Visa's controlled rollout for April 2027","Must"],["Processing","FR-053","Complete required testing for V.I.P. 0100/0110 on each auth platform, BASE II, TC 33 records and POSA File (if subscribed) in the VCMS window","Must"],["Compliance","FR-054","Track v2.0 of Visa's Technical Letter and assess changes against all deliverables","Must"]],ru:[]}
+    };
+    var map=$("#dmap"),L=[["DEL-006","DEL-001","r","l",.5,.25,"certified before go-live"],["DEL-005","DEL-001","r","l",.3,.6,"checks 1–3 gate switch-on"],["DEL-001","DEL-005","l","r",.85,.7,"data feeds"],["DEL-001","DEL-002","r","l",.25,.5,"reuses path"],["DEL-001","DEL-003","r","l",.5,.5,"+ INT-005 exception"],["DEL-001","DEL-004","r","l",.75,.5,"composite data"]];
+    map.innerHTML='<svg viewBox="0 0 1728 600">'+L.map(function(l,i){return '<path class="fe" data-e="d'+i+'" d="'+conn(D[l[0]],D[l[1]],l[2],l[3],l[4],l[5])+'" data-l="'+l[6]+'"/>'}).join("")+'</svg>'+
+      Object.keys(D).map(function(id){var d=D[id];return '<div class="card dl" data-d="'+id+'" style="left:'+d.x+'px;top:'+d.y+'px;width:'+d.w+'px;height:'+d.h+'px;--c:var(--'+d.c+')"><div class="id"><span>'+id+'</span><span>'+d.fr.length+' requirements</span></div><h4>'+d.n+'</h4>'+(d.h>200?'<p>'+d.v+'</p>':"")+'<div class="ft"><span>'+d.tg+'</span><span>Open ↗</span></div></div>'}).join("");
+    dress($("svg",map));
+    var modal=$("#modal");
+    function open(id){var d=D[id];$("#mbody").innerHTML='<span class="lab" style="color:var(--'+d.c+')">'+id+'</span><h3>'+d.n+'</h3><p class="val">'+d.v+'</p><div class="chips"><span class="chip">'+d.tg+'</span><span class="chip">'+d.sz+'</span><span class="chip" style="text-transform:none;letter-spacing:.02em">'+d.dp+'</span></div><h5>Functional requirements</h5><table>'+
+      d.fr.map(function(f){return '<tr><td>'+f[1]+'</td><td class="stg">'+f[0]+'</td><td>'+f[2]+'</td><td class="pr '+f[3].toLowerCase()+'">'+f[3]+'</td></tr>'}).join("")+'</table>'+(d.ru.length?'<h5>Business rules</h5><table>'+d.ru.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'}).join("")+'</table>':"");
+      $(".box",modal).scrollTop=0;modal.classList.add("open")}
+    $$(".dl",map).forEach(function(el){el.onclick=function(){open(el.dataset.d)}});
+    $(".x",modal).onclick=function(){modal.classList.remove("open")};modal.addEventListener("click",function(e){if(e.target===modal)modal.classList.remove("open")});
+    SC.del={steps:function(){return 0},enter:function(){modal.classList.remove("open")},set:function(){},open:open};
+  })();
+
+  /* ════════ 10 · timeline ════════ */
+  (function(){
+    var el=$("#tl"),X0=260,PM=(1728-X0)/11,x=function(m){return X0+m*PM},MO=["Dec 2026","Jan 2027","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct 2027"],h="";
+    MO.forEach(function(m,i){h+='<div class="mo" style="left:'+x(i)+'px">'+m+'</div>'});
+    [[.2,"7 Dec","Draft for PO review","v",0],[1.93,"29 Jan","Visa questionnaire due","a",52],[3.24,"7 / 8 Mar","Visa test window opens","t",0],[4.74,"23 Apr · 10:00 GMT","Production opt-in. Processing date 24 Apr","p",52],[10.05,"October 2027","Mandatory. Exact date to confirm","r",0]].forEach(function(m){
+      h+='<div class="ms" style="left:'+x(m[0])+'px;--c:var(--'+m[3]+')"><div style="top:'+m[4]+'px'+(m[0]>9?";left:auto;right:10px;text-align:right":"")+'"><b>'+m[1]+'</b><span>'+m[2]+'</span></div></div>'});
+    var R=[["DEL-006","Visa certification","p",[[.2,4.74,"questionnaire → enrolment → testing → certified",0]]],
+           ["DEL-001","Core flows 1–2","t",[[.2,4.74,"build · test · go-live gated by 005 and 006",0],[4.74,11,"live · opt-in",1]]],
+           ["DEL-005","Assurance & recon","a",[[.2,4.74,"checks 1–3 are the gate · full engine targeted",0],[4.74,11,"daily control",1]]],
+           ["DEL-002","R-SWITCH flow 3","v",[[4.74,10.05,"after DEL-001 · before the October mandate at the latest",1]]],
+           ["DEL-003","Tandem flow 4","v",[[4.74,10.05,"after DEL-001 · needs INT-005 exception",1]]],
+           ["DEL-004","Merchant reporting","p",[[3.2,4.74,"merchant notice",0],[4.74,10.05,"after DEL-001 data · before the October mandate at the latest",1]]]];
+    R.forEach(function(r,i){h+='<div class="rw" style="top:'+(190+i*62)+'px;--c:var(--'+r[2]+')"><div class="nm"><small>'+r[0]+'</small>'+r[1]+'</div>'+r[3].map(function(b){return '<div class="bar'+(b[3]?" win":"")+'" style="left:'+x(b[0])+'px;width:'+(x(b[1])-x(b[0])-4)+'px">'+b[2]+'</div>'}).join("")+'</div>'});
+    h+='<div style="position:absolute;left:0;right:0;top:572px;font-size:15px;color:var(--muted)">Solid bars run to a fixed Visa date. Hatched bars are windows, not committed plans: program increments and sizing are still pending for every deliverable except certification.</div>';
+    el.innerHTML=h;
+  })();
+
+  /* assurance page: hover or click a check to light the two numbers it compares */
+  (function(){var box=$("#as2"),pin=null;
+    function show(el){$$(".hl",box).forEach(function(x){x.classList.remove("hl")});box.classList.toggle("hov",!!el);if(!el)return;
+      el.classList.add("hl");el.dataset.p.split(" ").forEach(function(v){$('.vc[data-v="'+v+'"]',box).classList.add("hl")});$('.bd[data-b="'+el.dataset.c+'"]',box).classList.add("hl")}
+    $$(".qc",box).forEach(function(el){el.onmouseenter=function(){show(el)};el.onmouseleave=function(){show(pin)};el.onclick=function(e){if(e.target.closest("[data-g]"))return;pin=pin===el?null:el;show(pin)}})})();
+
+  if(/[?&]still/.test(location.search))stage.classList.add("still");
+  /* themes: always opens in Aurora; the button or T key cycles the others; ?t=name in the address picks one */
+  (function(){var TH=[["aurora","Aurora"],["circuit","Circuit"],["ember","Ember"],["lab","Clean lab"],["paper","Drawing sheet"]],i=0,b=$("#th"),q=/[?&]t=(\w+)/.exec(location.search),want=q&&q[1];
+    TH.forEach(function(t,j){if(t[0]===want)i=j});
+    function set(j){i=(j+TH.length)%TH.length;stage.dataset.theme=TH[i][0];b.textContent="Theme · "+TH[i][1]}
+    b.onclick=function(){set(i+1)};addEventListener("keydown",function(e){if((e.key==="t"||e.key==="T")&&!e.metaKey&&!e.ctrlKey)set(i+1)});set(i)})();
+
+  /* ════════ deck ════════ */
+  var dots=$("#dots");
+  slides.forEach(function(s,i){var b=document.createElement("button");b.title=pad(i+1)+" · "+s.dataset.label;b.onclick=function(){go(i)};dots.appendChild(b)});
+  $("#pgT").textContent=pad(slides.length);
+  function scene(){var k=slides[cur]&&slides[cur].dataset.scene;return k?SC[k]:null}
+  function go(i,st){i=Math.max(0,Math.min(slides.length-1,i));def.classList.remove("open");
+    if(i!==cur){slides.forEach(function(s,j){s.classList.toggle("active",j===i)});cur=i;step=0;
+      $("#pgN").textContent=pad(i+1);$("#pgL").textContent=slides[i].dataset.label;$("#topR").textContent=slides[i].dataset.label;
+      $$("button",dots).forEach(function(b,j){b.classList.toggle("on",j===i)});var sc=scene();if(sc)sc.enter()}
+    if(st){var s2=scene();if(s2){step=Math.min(st,s2.steps());s2.set(step,false)}}sync()}
+  function sync(){try{history.replaceState(null,"","#p"+(cur+1)+(step?"."+step:""))}catch(e){}
+    $("#bk").disabled=cur===0&&step===0;var sc=scene();$("#nx").disabled=cur===slides.length-1&&(!sc||step>=sc.steps())}
+  function next(){var sc=scene();if(sc&&step<sc.steps()){step++;sc.set(step,true);sync()}else go(cur+1)}
+  function prev(){var sc=scene();if(sc&&step>0){step--;sc.set(step,false);sync()}else go(cur-1)}
+  $("#nx").onclick=next;$("#bk").onclick=prev;
+  addEventListener("keydown",function(e){var m=$("#modal");
+    if(e.key==="Escape"){m.classList.remove("open");def.classList.remove("open");return}
+    if(m.classList.contains("open"))return;
+    if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){e.preventDefault();next()}
+    else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();prev()}
+    else if(e.key==="Home")go(0);else if(e.key==="End")go(slides.length-1)});
+  /* hash: #p6.9  or  #p6.9/3/ba7 (flow, outcome)  or  #p8/DEL-001 */
+  var m=/^#p(\d+)(?:\.(\d+))?(?:\/(\d)\/(\w+))?(?:\/(DEL-\d+))?/.exec(location.hash);
+  if(m&&m[3])SC.flow.cfg(+m[3],m[4],!!m[2]);
+  go(m?+m[1]-1:0,m&&m[2]?+m[2]:0);
+  if(m&&m[5])SC.del.open(m[5]);
+})();
+</script>
+</body>
+</html>
