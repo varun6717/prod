@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="daylight">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Roadmap 2026–2027</title>
+<meta name="claude:search" content="An interactive AI roadmap slide covering 2026 delivered work and 2027 planned work. Value drivers sit in compartments above a swimlane view of six workstreams, with a second Neuro platform map layout, and click any item to open a detail panel. Two color schemes, a light one and a dark one, chosen from a small menu at the top right.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Manrope:wght@400;500;700;800&family=Outfit:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a slide-shaped board. Rows are workstreams, two columns are 2026 delivered and 2027 planned;
+   one accent per year carries through every view. Skins swap the whole token set. */
+:root{
+  --bg:#0a1020; --bg-art:radial-gradient(900px 500px at 85% -10%,color-mix(in srgb,var(--a26) 14%,transparent),transparent 60%),radial-gradient(700px 500px at 0% 100%,color-mix(in srgb,var(--a27) 10%,transparent),transparent 60%),linear-gradient(color-mix(in srgb,var(--muted) 7%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--muted) 7%,transparent) 1px,transparent 1px);
+  --bg-size:auto,auto,36px 36px,36px 36px;
+  --surface:#111a30; --surface-2:#17223d; --line:#263759; --text:#e8eefc; --muted:#93a3c7;
+  --a26:#38d6c4; --a27:#ffb454;
+  --r:12px; --bs:solid; --shadow:0 8px 24px rgba(0,0,0,.25); --blur:none;
+  --font-display:"Sora","IBM Plex Sans",system-ui,sans-serif;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --display-case:none; --display-track:-.01em;
+  color-scheme:dark;
+}
+html[data-skin="ocean"]{--bg:#071a2b;--surface:#0d2740;--surface-2:#13334f;--line:#1f4666;--text:#e6f3fb;--muted:#8fb0c9;--a26:#4fb8ff;--a27:#ff8a6b}
+html[data-skin="daylight"]{--bg:#f6f8fc;--surface:#ffffff;--surface-2:#eef3fb;--line:#d3dcec;--text:#0f1b33;--muted:#55648a;--a26:#1463d6;--a27:#d9480f;--shadow:0 1px 2px rgba(18,27,46,.06),0 6px 18px rgba(18,27,46,.07);color-scheme:light}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);background-image:var(--bg-art);background-size:var(--bg-size);background-attachment:fixed;color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.45;min-height:100vh;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--a27);outline-offset:2px}
+.wrap{max-width:1500px;margin:0 auto;padding:26px clamp(16px,3vw,40px) 28px;display:flex;flex-direction:column;gap:20px}
+.y26{--acc:var(--a26)} .y27{--acc:var(--a27)}
+
+.wrap{position:relative;padding-top:38px}
+.skinpick{position:absolute;top:9px;right:clamp(16px,3vw,40px);font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;color:var(--muted);background:transparent;border:1px solid transparent;border-radius:6px;padding:2px 4px;cursor:pointer;opacity:.75}
+.skinpick:hover,.skinpick:focus{border-color:var(--line);opacity:1;color:var(--text)}
+/* header */
+header{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;gap:10px;align-items:center}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--a26);box-shadow:0 0 0 4px color-mix(in srgb,var(--a26) 25%,transparent)}
+h1{font-family:var(--font-display);font-size:clamp(26px,3.3vw,44px);line-height:1.08;margin:8px 0 0;font-weight:700;letter-spacing:var(--display-track);text-transform:var(--display-case);text-wrap:balance}
+h1 .d{color:var(--a26)} h1 .p{color:var(--a27)} h1 .arrow{color:var(--muted);font-weight:500;padding:0 .15em}
+.controls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+.ctl{display:flex;flex-direction:column;gap:6px}
+.ctl > span{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.seg{display:flex;flex-wrap:wrap;background:var(--surface);border:1px var(--bs) var(--line);border-radius:calc(var(--r) + 4px);padding:4px;gap:2px;backdrop-filter:var(--blur)}
+.seg button{border:0;background:transparent;padding:7px 13px;border-radius:var(--r);cursor:pointer;font-size:13.5px;font-weight:500;color:var(--muted);display:flex;align-items:center;gap:7px;white-space:nowrap}
+.seg button:hover{color:var(--text)}
+.seg button[aria-pressed="true"]{background:var(--text);color:var(--bg)}
+.sw{width:12px;height:12px;border-radius:50%;border:1px solid rgba(128,128,128,.5);background:linear-gradient(135deg,var(--c1) 50%,var(--c2) 50%)}
+
+/* value drivers */
+.drivers{display:grid;grid-template-columns:1fr 1fr 1fr 2.1fr;gap:12px}
+.drv{text-align:left;background:var(--surface);border:1px var(--bs) var(--line);border-top:3px solid var(--acc,var(--text));border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow);backdrop-filter:var(--blur);min-width:0}
+button.drv{cursor:pointer;transition:transform .15s,background .15s}
+button.drv:hover{transform:translateY(-2px);background:var(--surface-2)}
+.drv .k{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.drv .big{font-family:var(--font-display);font-size:clamp(30px,3vw,44px);line-height:1;font-weight:700;color:var(--acc);letter-spacing:var(--display-track);font-variant-numeric:tabular-nums}
+.drv .big small{font-size:.45em;font-weight:600;margin-left:.25em}
+.drv .l{font-size:13.5px;font-weight:600}
+.drv .s{font-size:12.5px;color:var(--muted)}
+.fte{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.fte button{text-align:left;border:1px var(--bs) var(--line);background:var(--surface-2);border-radius:var(--r);padding:8px 10px;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
+.fte button:hover{border-color:var(--text)}
+.fte strong{font-family:var(--font-display);font-size:19px;line-height:1.1;letter-spacing:var(--display-track);white-space:nowrap}
+.fte strong small{font-size:.6em;font-weight:600;color:var(--muted)}
+.fte span{font-size:12px;color:var(--muted);line-height:1.3}
+.drv .note{font-size:12px;color:var(--muted);border-top:1px dashed var(--line);padding-top:7px;margin-top:2px}
+.drv .note b{color:var(--text);font-weight:600}
+/* legend */
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px;color:var(--muted);align-items:center}
+.legend b{color:var(--text);font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--acc);margin-right:7px}
+.legend .hint{margin-left:auto;font-family:var(--font-mono);font-size:11.5px}
+kbd{font-family:var(--font-mono);font-size:11px;border:1px solid var(--line);border-radius:4px;padding:1px 5px;background:var(--surface)}
+
+/* swimlanes */
+.view[hidden]{display:none}
+.board{display:flex;flex-direction:column;gap:10px}
+.lane,.colhead{display:grid;grid-template-columns:minmax(150px,210px) 1fr 1fr;gap:0 16px}
+.colhead .yr{display:flex;align-items:baseline;gap:12px;padding:0 4px 4px 16px;border-bottom:2px solid var(--acc)}
+.colhead .yr strong{font-family:var(--font-display);font-size:30px;line-height:1;color:var(--acc);letter-spacing:var(--display-track)}
+.colhead .yr span{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.lgroup{display:flex;flex-direction:column;gap:8px;padding:12px;border:1.5px solid color-mix(in srgb,var(--a26) 45%,var(--line));border-radius:calc(var(--r) + 10px);background:color-mix(in srgb,var(--a26) 6%,transparent)}
+.lg-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:2px 6px 4px}
+.lg-head .n,.lg-foot b{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:500;text-transform:uppercase}
+.lg-head h2{font-family:var(--font-display);font-size:24px;line-height:1.1;margin:2px 0 0;letter-spacing:var(--display-track)}
+.lg-head p{margin:0;font-size:13.5px;color:var(--muted);flex:1;min-width:220px;max-width:60ch}
+.lg-stat{margin-left:auto;display:flex;align-items:center;gap:10px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px 14px;cursor:pointer}
+.lg-stat:hover{border-color:var(--acc)}
+.lg-stat strong{font-family:var(--font-display);font-size:26px;line-height:1;color:var(--acc)}
+.lg-stat span{font-size:12px;color:var(--muted);line-height:1.3}
+.lg-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 12px;border:1px dashed color-mix(in srgb,var(--a26) 45%,var(--line));border-radius:var(--r);font-size:13px}
+.lg-foot span{font-weight:600}.lg-foot i{font-style:normal;color:var(--muted)}.lg-foot em{font-style:normal;color:var(--muted);margin-left:auto;font-family:var(--font-mono);font-size:11.5px}
+.lgroup .lane-label .n{color:var(--a26)}
+.lane{background:color-mix(in srgb,var(--surface) 55%,transparent);border:1px var(--bs) var(--line);border-radius:calc(var(--r) + 4px);padding:12px;backdrop-filter:var(--blur)}
+.lane-label{display:flex;flex-direction:column;gap:6px;justify-content:center;padding:4px 6px}
+.lane-label .n{font-family:var(--font-mono);font-size:11px;color:var(--muted);letter-spacing:.12em}
+.lane-label h2{font-family:var(--font-display);font-size:18px;line-height:1.15;margin:0;font-weight:600;letter-spacing:var(--display-track);text-transform:var(--display-case)}
+.lane-label p{margin:0;font-size:12.5px;color:var(--muted)}
+.cell{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;align-content:center;padding-left:16px;border-left:1px dashed color-mix(in srgb,var(--acc) 55%,transparent)}
+.cell.goes::after{content:"→";position:absolute;right:-21px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;background:var(--bg);border:1px solid var(--a27);color:var(--a27);display:grid;place-items:center;font-size:13px;z-index:1}
+.ghost{border:1px dashed var(--line);border-radius:var(--r);padding:12px 14px;color:var(--muted);font-size:13px;display:flex;align-items:center;gap:8px;min-height:56px}
+.ghost b{font-family:var(--font-mono);font-weight:500;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+
+.card{text-align:left;background:var(--surface);border:1px var(--bs) var(--line);border-left:3px solid var(--acc);border-radius:var(--r);padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow);backdrop-filter:var(--blur);transition:transform .15s,border-color .15s,background .15s;min-width:0}
+.card:hover{transform:translateY(-2px);border-color:var(--acc);background:var(--surface-2)}
+.card h3{font-family:var(--font-display);font-size:15px;line-height:1.25;margin:0;font-weight:600;letter-spacing:var(--display-track)}
+.card p{margin:0;font-size:13px;color:var(--muted)}
+.metric{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.metric strong{font-family:var(--font-display);font-size:22px;line-height:1;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.metric span{font-size:12.5px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent)}
+.tag.new{background:var(--acc);color:var(--bg);font-weight:600}
+.more{margin-top:auto;font-family:var(--font-mono);font-size:11px;color:var(--muted);letter-spacing:.06em}
+.card:hover .more{color:var(--acc)}
+
+.vgrid-unused{}
+/* value board (unused) */
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.vcol{display:flex;flex-direction:column;gap:12px}
+.vcol > header{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--acc);padding-bottom:6px;justify-content:flex-start}
+.vcol > header strong{font-family:var(--font-display);font-size:30px;line-height:1;color:var(--acc)}
+.vcol > header span{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tile{padding:18px 18px 16px;gap:10px;border-left-width:1px;border-top:3px solid var(--acc)}
+.tile .big{font-family:var(--font-display);font-size:clamp(30px,3.2vw,46px);line-height:1;color:var(--acc);font-weight:700;letter-spacing:var(--display-track);font-variant-numeric:tabular-nums}
+.tile .big small{font-size:.5em;font-weight:600}
+.tile h3{font-size:15px}
+
+/* neuro map */
+.nmap{display:grid;grid-template-columns:minmax(220px,.8fr) 36px 2.2fr;gap:0;align-items:stretch}
+.zone{border:1px var(--bs) var(--line);border-radius:calc(var(--r) + 4px);padding:16px;background:color-mix(in srgb,var(--surface) 55%,transparent);display:flex;flex-direction:column;gap:12px;backdrop-filter:var(--blur)}
+.zone > .zh{display:flex;flex-direction:column;gap:2px}
+.zone > .zh strong{font-family:var(--font-display);font-size:26px;line-height:1;color:var(--acc)}
+.zone > .zh span{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.flow{display:grid;place-items:center;color:var(--a27);font-size:22px}
+.sub{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.group{border:1px dashed color-mix(in srgb,var(--acc) 55%,transparent);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:10px}
+.group > h4{margin:0;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hub{margin-top:14px;border:1px var(--bs) var(--line);border-radius:calc(var(--r) + 4px);padding:14px 16px;background:var(--surface-2);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.hub h4{margin:0;font-family:var(--font-display);font-size:16px;letter-spacing:var(--display-track);text-transform:var(--display-case)}
+.hub p{margin:2px 0 0;font-size:13px;color:var(--muted);max-width:70ch}
+.feeds{font-family:var(--font-mono);font-size:11.5px;color:var(--a27);letter-spacing:.06em}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(480px,100%);background:var(--bg);background-image:linear-gradient(var(--surface),var(--surface));border-left:1px var(--bs) var(--line);transform:translateX(102%);transition:transform .25s ease;z-index:11;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.35)}
+body.open .scrim{opacity:1;pointer-events:auto}
+body.open .drawer{transform:none}
+.dhead{padding:22px 24px 16px;border-bottom:1px var(--bs) var(--line);display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--acc)}
+.dhead .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dhead .yr{font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.dhead h2{font-family:var(--font-display);font-size:24px;line-height:1.15;margin:0;letter-spacing:var(--display-track);text-wrap:balance}
+.x{border:1px solid var(--line);background:transparent;border-radius:var(--r);width:34px;height:34px;cursor:pointer;font-size:16px}
+.x:hover{border-color:var(--acc);color:var(--acc)}
+.dbody{padding:18px 24px 28px;overflow:auto;display:flex;flex-direction:column;gap:20px}
+.dbody section{display:flex;flex-direction:column;gap:8px}
+.dbody h5{margin:0;font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.dbody p{margin:0}
+.dbody ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.dbody li::marker{color:var(--acc)}
+.dmetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.dm{border:1px var(--bs) var(--line);border-radius:var(--r);padding:12px;background:var(--surface-2)}
+.dm strong{display:block;font-family:var(--font-display);font-size:26px;line-height:1.05;color:var(--acc)}
+.dm span{font-size:12.5px;color:var(--muted)}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px;margin:0}
+.facts dt{color:var(--muted)} .facts dd{margin:0}
+.confirm{border:1px dashed var(--line);border-radius:var(--r);padding:10px 12px;color:var(--muted);font-size:13px}
+.rel{display:flex;flex-direction:column;gap:8px}
+.rel button{text-align:left;border:1px var(--bs) var(--line);background:transparent;border-radius:var(--r);padding:10px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.rel button:hover{border-color:var(--acc)}
+.rel small{font-family:var(--font-mono);color:var(--acc);font-size:11px;letter-spacing:.1em}
+
+@media (max-width:1180px){.drivers{grid-template-columns:repeat(3,1fr)}.drv.wide{grid-column:1/-1}}
+@media (max-width:640px){.drivers,.fte{grid-template-columns:1fr}}
+@media (max-width:980px){
+  .vgrid{grid-template-columns:1fr}
+  .nmap{grid-template-columns:1fr}.flow{transform:rotate(90deg);padding:6px}
+  .sub{grid-template-columns:1fr}
+}
+@media (max-width:820px){
+  .colhead{display:none}
+  .lane{grid-template-columns:1fr;gap:12px}
+  .cell{border-left:0;padding-left:0;padding-top:22px}
+  .cell::before{content:attr(data-year);position:absolute;top:0;left:0;font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;color:var(--acc)}
+  .cell.goes::after{display:none}
+  .legend .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <select id="skin" class="skinpick" aria-label="Color scheme"><option value="daylight">Daylight</option><option value="ocean">Ocean</option></select>
+  <header>
+    <div>
+      <div class="eyebrow"><i></i>AI Roadmap for Merchant Services Transaction Processing</div>
+      <h1><span class="d">2026 delivered</span><span class="arrow">→</span><span class="p">2027 ahead</span></h1>
+    </div>
+    <div class="controls">
+      <div class="ctl"><span>Layout</span>
+        <div class="seg" id="views">
+          <button data-view="lanes" aria-pressed="true">Swimlanes</button>
+          <button data-view="neuro" aria-pressed="false">Neuro map</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="drivers" aria-label="Value drivers">
+    <button class="drv y26" data-item="mand26"><span class="k">A · Article ingestion</span><span class="big">6×<small>faster</small></span><span class="l">Network article intake throughput</span><span class="s">Visa and Mastercard mandates</span></button>
+    <button class="drv y26" data-item="po26"><span class="k">B · PDLC work delivery</span><span class="big">70%<small>faster</small></span><span class="l">Requirement delivery</span><span class="s">Neuro and PDLC workflows</span></button>
+    <button class="drv y27" data-item="cust27"><span class="k">C · Custom interchange</span><span class="big">$750K</span><span class="l">Revenue potential</span><span class="s">Visa on CORE, 2027. In 2026, what took 2 sprints took 2 days</span></button>
+    <div class="drv wide"><span class="k">D · Hours optimized</span>
+      <div class="fte">
+        <button data-item="mand26"><strong>2 <small>FTE</small></strong><span>Article Intake, delivered in 2026</span></button>
+        <button data-item="piv27"><strong>50% <small>of changes</small></strong><span>can leverage Product Implementation Validation Automation, 2027</span></button>
+      </div>
+    </div>
+  </section>
+
+  <div class="legend">
+    <span class="y26"><i class="dot"></i><b>2026</b> delivered, with business value</span>
+    <span class="y27"><i class="dot"></i><b>2027</b> planned work and expected value</span>
+    <span>Select any item for detail</span>
+    <span class="hint"><kbd>1</kbd> <kbd>2</kbd> layout · <kbd>T</kbd> theme · <kbd>Esc</kbd> close</span>
+  </div>
+
+  <main>
+    <section class="view" id="v-lanes"></section>
+    <section class="view" id="v-neuro" hidden></section>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title" aria-hidden="true"></aside>
+
+<script>
+/* ---------- content: edit here ---------- */
+const LANES = [
+  {id:'mandates', name:'Article Intake & Comms', sub:'Network articles and merchant communications'},
+  {id:'interchange', name:'Interchange Automation · Config-Based', sub:'Config-based interchange PDLC, published and custom'},
+  {id:'piv', name:'Product Implementation Validations', sub:'Validation automation'},
+  {id:'reporting', name:'Product Intelligence Reporting', sub:'Internal product area reporting'},
+  {id:'neuro', g:1, track:'NON-PBI TRACK', name:'Product Owner and AIDLC', sub:'Non-PBI book of work. Live since 2026'},
+  {id:'pbi', g:1, track:'PBI TRACK', name:'PBI Agent · Spec-Driven', sub:'PBI PDLC through Neuro. Not config-based: spec-driven development'}
+];
+const ITEMS = [
+  {id:'mand26', lane:'mandates', year:2026, title:'Network Article Ingestion Automation',
+   blurb:'Automated the ingestion of network mandates from Visa and Mastercard.',
+   tags:['Visa','Mastercard'], metrics:[['6×','faster intake throughput'],['2 FTE','optimized']],
+   what:'We automated the ingestion of Network Mandates published by Visa and Mastercard, replacing manual article intake.',
+   value:['Intake throughput is 6× faster','2 FTE of hours optimized in article intake, delivered in 2026'],
+   facts:[['Networks','Visa, Mastercard'],['Status','Delivered 2026']], rel:['comms27']},
+
+  {id:'comms27', lane:'mandates', year:2027, title:'Merchant Comms Application',
+   blurb:'Carries article intake through to merchant communications.',
+   tags:['Merchant comms'], metrics:[],
+   what:'Extend the Article Intake & Comms workstream with the Merchant Comms Application.',
+   value:null,
+   facts:[['Builds on','2026 Network Article Ingestion Automation']], rel:['mand26']},
+
+  {id:'piv27', lane:'piv', year:2027, isNew:true, title:'Product Implementation Validation Automation',
+   blurb:'Automate product implementation validations.',
+   tags:['Validation'], metrics:[['50%','of changes can leverage automation']],
+   what:'Automate Product Implementation Validations.',
+   value:['50% of changes can leverage validation automation'],
+   facts:[['Status','New in 2027']]},
+
+  {id:'pub26', lane:'interchange', year:2026, title:'End-to-End Published Interchange Automation',
+   blurb:'Published IC automated for Visa in Australia on the Commerce Platform.',
+   tags:['Config-based','Visa','Australia','Commerce Platform'], metrics:[['70%','faster requirement delivery']],
+   what:'We implemented end-to-end interchange automation for Published Interchange (Published IC), starting with Visa in Australia on the Commerce Platform.',
+   value:['Published interchange requirements delivered 70% faster'],
+   facts:[['Approach','Config-based interchange PDLC'],['Network','Visa'],['Region','Australia'],['Platform','Commerce Platform'],['Status','Delivered 2026']],
+   rel:['pbi27']},
+
+  {id:'cust26', lane:'interchange', year:2026, title:'End-to-End Custom Interchange Automation',
+   blurb:'AI and automation applied to the custom interchange process on CORE, for Mastercard.',
+   tags:['Config-based','Mastercard','CORE'], metrics:[['2 days','instead of 2 sprints']],
+   what:'We used AI and automation for the Custom Interchange process on the CORE platform, delivered for Mastercard.',
+   value:['5 custom agreements implemented in 2 days instead of 2 sprints','The same work previously took 2 business and 2 technology resources'],
+   facts:[['Approach','Config-based interchange PDLC'],['Network','Mastercard'],['Platform','CORE'],['Scope','5 custom agreements'],['Status','Delivered 2026']],
+   rel:['cust27','pbi27']},
+
+  {id:'cust27', lane:'interchange', year:2027, title:'Custom Interchange Implementation · Visa',
+   blurb:'Continue custom interchange automation on CORE platforms, now for Visa.',
+   tags:['Config-based','Visa','CORE'], metrics:[['$750K','revenue potential']],
+   what:'Continuation of the custom interchange automation work on CORE platforms, extending from Mastercard to Visa.',
+   value:['Revenue potential of $750K'],
+   facts:[['Approach','Config-based interchange PDLC'],['Network','Visa'],['Platform','CORE'],['Builds on','2026 Mastercard custom interchange']],
+   rel:['cust26','pbi27']},
+
+  {id:'comp27', lane:'interchange', year:2027, title:'Interchange Automation · Visa US Composite Change',
+   blurb:'Automate the Visa composite change for the US on CORE.',
+   tags:['Config-based','Visa','US','CORE'], metrics:[],
+   what:'Interchange automation for Visa in the US, covering the Visa Composite Change on the CORE platform.',
+   value:null,
+   facts:[['Approach','Config-based interchange PDLC'],['Network','Visa'],['Region','US'],['Platform','CORE']],
+   rel:['cust27','pub26']},
+
+  {id:'rep26', lane:'reporting', year:2026, title:'Internal Product Area Reporting',
+   blurb:'Chargeback Intelligence and 3DS Intelligence delivered.',
+   tags:['Chargeback','3DS'], metrics:[['2','intelligence reports']],
+   what:'We delivered internal product area reporting for two areas.',
+   points:['Chargeback Intelligence','3DS Intelligence'],
+   value:null,
+   facts:[['Audience','Internal'],['Status','Delivered 2026']],
+   rel:['rep27']},
+
+  {id:'rep27', lane:'reporting', year:2027, title:'Expand Internal Reporting',
+   blurb:'Extend reporting to alternative product areas such as Tokenization and Payment Optimization.',
+   tags:['Tokenization','Payment Optimization'], metrics:[],
+   what:'Continue to expand internal reporting into alternative product areas.',
+   points:['Tokenization','Payment Optimization','Further product areas as prioritized'],
+   value:null,
+   facts:[['Audience','Internal'],['Builds on','Chargeback and 3DS Intelligence']],
+   rel:['rep26']},
+
+  {id:'po26', lane:'neuro', year:2026, title:'Product Owner Plugin',
+   blurb:'Where Neuro started. Current state covers the non-PBI book of work.',
+   tags:['Neuro','Non-PBI'], metrics:[],
+   what:'We started Neuro with the Product Owner Plugin. Today Neuro covers the non-PBI book of work.',
+   value:['Neuro and PDLC workflows deliver requirements 70% faster'],
+   facts:[['Scope','Non-PBI book of work'],['Status','Live 2026']],
+   rel:['po27','aidlc27','kb27']},
+
+  {id:'kb27', lane:'neuro', year:2027, title:'Product Custom Knowledge Bases',
+   blurb:'Knowledge bases for Product Constructs, built alongside the Neuro Architectural Knowledge Hub.',
+   tags:['Knowledge base'], metrics:[],
+   what:'Create Product Custom Knowledge Bases for Product Constructs. These go in conjunction with the Neuro Architectural Knowledge Hub.',
+   value:null,
+   facts:[['Works with','Neuro Architectural Knowledge Hub'],['Also feeds','PBI Agent']],
+   rel:['pbi27','pbikb27']},
+
+  {id:'po27', lane:'neuro', year:2027, title:'Product Owner Plugin · Continued Ownership',
+   blurb:'Keep owning and evolving the Product Owner Plugin through 2027.',
+   tags:['Neuro'], metrics:[],
+   what:'Continued ownership of the Product Owner Plugin in 2027.',
+   value:null,
+   facts:[['Builds on','2026 Product Owner Plugin']],
+   rel:['po26','aidlc27']},
+
+  {id:'aidlc27', lane:'neuro', year:2027, title:'AIDLC Plugin Integrations',
+   blurb:'Own the integrations between the Architecture, Developer and Product Owner plugins.',
+   tags:['Architecture','Developer','Product Owner'], metrics:[],
+   what:'Own the integrations between AIDLC plugins so that handoffs between them are seamless and effective.',
+   points:['Architecture plugin','Developer plugin','Product Owner plugin'],
+   value:null,
+   facts:[['Goal','Seamless, effective plugin integrations']],
+   rel:['po27']},
+
+  {id:'pbi27', lane:'pbi', year:2027, isNew:true, title:'PBI Agent · New Change Types',
+   blurb:'A new Neuro agent for PBI, spec-driven rather than config-based: Interchange Core, Service Codes, Auth/Clearing.',
+   tags:['Spec-driven','Interchange Core','Service Codes','Auth/Clearing'], metrics:[],
+   what:'Expand Neuro beyond the non-PBI book of work with a new PBI Agent that supports different change types.',
+   points:['Interchange Core: custom and published interchange on Core platforms, delivered through spec-driven development rather than configuration','Service Codes','Auth/Clearing types'],
+   value:['Neuro and PDLC workflows deliver requirements 70% faster'],
+   facts:[['Approach','Not config-based. Spec-driven development for PBI interchange PDLC, separate from the config-based interchange automation lane'],['Type','New agent'],['Integrates with','Architecture Knowledge Hub, Product Custom Knowledge Bases, PBI Knowledge Base'],['Dependency','Code is not in the Architecture Knowledge Hub yet']],
+   rel:['pbikb27','kb27','cust27']},
+
+  {id:'pbikb27', lane:'pbi', year:2027, isNew:true, title:'PBI Knowledge Base',
+   blurb:'Create the PBI knowledge base and integrate it with the PBI Agent in Neuro.',
+   tags:['Knowledge base'], metrics:[],
+   what:'Create the PBI Knowledge Base that the PBI Agent in Neuro draws on.',
+   value:null,
+   facts:[['Integrates with','PBI Agent in Neuro']],
+   rel:['pbi27','kb27']}
+];
+/* placeholder cells where no scope was given for that year */
+const GHOSTS = {
+  'piv-2026':['Starts 2027','New workstream'],
+  'pbi-2026':['Starts 2027','Neuro was non-PBI only in 2026']
+};
+/* ---------- rendering ---------- */
+const byId = Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+const yc = y => y===2026?'y26':'y27';
+const card = i => `<button class="card ${yc(i.year)}" data-item="${i.id}">
+  <h3>${i.title}</h3>
+  ${i.metrics.length?`<div class="metric"><strong>${i.metrics[0][0]}</strong><span>${i.metrics[0][1]}</span></div>`:`<p>${i.blurb}</p>`}
+  <div class="tags">${i.isNew?'<span class="tag new">New</span>':''}${i.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+</button>`;
+
+function renderLanes(){
+  const cell = (l,y) => {
+    const items = ITEMS.filter(i=>i.lane===l.id && i.year===y);
+    const g = GHOSTS[l.id+'-'+y];
+    const goes = y===2026 && items.length && ITEMS.some(i=>i.lane===l.id && i.year===2027);
+    return `<div class="cell ${yc(y)} ${goes?'goes':''}" data-year="${y}">${items.map(card).join('') || (g?`<div class="ghost"><b>${g[0]}</b>${g[1]}</div>`:'')}</div>`;
+  };
+  const lane = l => `<div class="lane">
+      <div class="lane-label"><span class="n">${l.track || 'WORKSTREAM 0'+(LANES.indexOf(l)+1)}</span><h2>${l.name}</h2><p>${l.sub}</p></div>
+      ${cell(l,2026)}${cell(l,2027)}
+    </div>`;
+  document.getElementById('v-lanes').innerHTML = `<div class="board">
+    <div class="colhead"><div></div>
+      <div class="yr y26"><strong>2026</strong><span>Delivered · business value</span></div>
+      <div class="yr y27"><strong>2027</strong><span>Planned · expected value</span></div>
+    </div>
+    ${LANES.filter(l=>!l.g).map(lane).join('')}
+    <div class="lgroup">
+      <div class="lg-head"><div><span class="n">ONE PLATFORM · TWO TRACKS</span><h2>Neuro</h2></div>
+        <p>AI-driven PDLC for the whole book of work. Started with non-PBI in 2026, expands to PBI in 2027.</p>
+        <button class="lg-stat y26" data-item="po26"><strong>70%</strong><span>faster requirement delivery,<br>Neuro and PDLC workflows</span></button></div>
+      ${LANES.filter(l=>l.g).map(lane).join('')}
+      <div class="lg-foot"><b>Shared foundation</b><span>Neuro Architectural Knowledge Hub</span><i>+</i><span>Product Custom Knowledge Bases</span><em>feeds both tracks</em></div>
+    </div>
+  </div>`;
+}
+function renderNeuro(){
+  const c = id => card(byId[id]);
+  document.getElementById('v-neuro').innerHTML = `<div class="nmap">
+    <div class="zone y26"><div class="zh"><strong>2026</strong><span>Current state · non-PBI book of work</span></div>
+      ${c('po26')}
+      <div class="ghost"><b>PBI</b>Not covered by Neuro yet</div>
+    </div>
+    <div class="flow" aria-hidden="true">→</div>
+    <div class="zone y27"><div class="zh"><strong>2027</strong><span>Deepen non-PBI · expand to PBI</span></div>
+      <div class="sub">
+        <div class="group"><h4>Non-PBI continues</h4>${c('po27')}${c('aidlc27')}${c('kb27')}</div>
+        <div class="group"><h4><span class="tag new">New</span>PBI Neuro Agent</h4>${c('pbi27')}${c('pbikb27')}</div>
+      </div>
+    </div>
+  </div>
+  <div class="hub"><div><h4>Neuro Architectural Knowledge Hub</h4>
+    <p>Shared foundation for both tracks. The PBI Agent integrates with it and with the Product Custom Knowledge Bases. Code is not in the hub yet.</p></div>
+    <span class="feeds">↑ feeds Product Custom KBs · PBI Agent</span></div>`;
+}
+
+/* ---------- drawer ---------- */
+const drawer = document.getElementById('drawer');
+let lastFocus = null;
+function openItem(id){
+  const i = byId[id]; if(!i) return;
+  const lane = LANES.find(l=>l.id===i.lane);
+  drawer.className = 'drawer '+yc(i.year);
+  drawer.innerHTML = `<div class="dhead">
+      <div class="row"><span class="yr">${i.year} · ${i.year===2026?'Delivered':'Planned'} · ${lane.name}</span><button class="x" id="d-close" aria-label="Close details">✕</button></div>
+      <h2 id="d-title">${i.title}</h2>
+      <div class="tags">${i.isNew?'<span class="tag new">New</span>':''}${i.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    </div>
+    <div class="dbody">
+      ${i.metrics.length?`<div class="dmetrics">${i.metrics.map(m=>`<div class="dm"><strong>${m[0]}</strong><span>${m[1]}</span></div>`).join('')}</div>`:''}
+      <section><h5>${i.year===2026?'What we delivered':'What we will do'}</h5><p>${i.what}</p>
+        ${i.points?`<ul>${i.points.map(p=>`<li>${p}</li>`).join('')}</ul>`:''}</section>
+      ${!i.value?'':`<section><h5>${i.year===2026?'Business value':'Expected value'}</h5>
+        ${i.value?`<ul>${i.value.map(v=>`<li>${v}</li>`).join('')}</ul>`:''}</section>`}
+      <section><h5>At a glance</h5><dl class="facts">${i.facts.map(f=>`<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl></section>
+      ${i.rel?`<section><h5>Connected work</h5><div class="rel">${i.rel.map(r=>`<button class="${yc(byId[r].year)}" data-item="${r}"><span>${byId[r].title}</span><small>${byId[r].year} →</small></button>`).join('')}</div></section>`:''}
+    </div>`;
+  if(!document.body.classList.contains('open')) lastFocus = document.activeElement;
+  document.body.classList.add('open'); drawer.setAttribute('aria-hidden','false');
+  document.getElementById('d-close').focus();
+}
+function closeDrawer(){
+  document.body.classList.remove('open'); drawer.setAttribute('aria-hidden','true');
+  if(lastFocus) lastFocus.focus();
+}
+document.addEventListener('click',e=>{
+  const b = e.target.closest('[data-item]');
+  if(b) return openItem(b.dataset.item);
+  if(e.target.closest('#d-close') || e.target.id==='scrim') closeDrawer();
+});
+
+/* ---------- layout and theme switching ---------- */
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const press = (wrap,attr,val) => document.querySelectorAll(`#${wrap} button`).forEach(b=>b.setAttribute('aria-pressed', b.dataset[attr]===val));
+const VIEWS = ['lanes','neuro'], SKINS = ['daylight','ocean'];
+function setView(v){ if(!VIEWS.includes(v)) v='lanes'; VIEWS.forEach(x=>document.getElementById('v-'+x).hidden = x!==v); press('views','view',v); store.set('roadmap-view',v); }
+function setSkin(s){ if(!SKINS.includes(s)) s='daylight'; document.documentElement.dataset.skin = s; document.getElementById('skin').value = s; store.set('roadmap-skin',s); }
+document.getElementById('views').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) setView(b.dataset.view)});
+document.getElementById('skin').addEventListener('change',e=>setSkin(e.target.value));
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') return closeDrawer();
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  if(['1','2'].includes(e.key)) setView(VIEWS[+e.key-1]);
+  if(e.key.toLowerCase()==='t') setSkin(SKINS[(SKINS.indexOf(document.documentElement.dataset.skin)+1)%SKINS.length]);
+});
+renderLanes(); renderNeuro();
+setView(store.get('roadmap-view')); setSkin(SKINS.includes(location.hash.slice(1)) ? location.hash.slice(1) : store.get('roadmap-skin'));
+</script>
+</body>
+</html>
