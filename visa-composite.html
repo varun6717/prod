@@ -186,6 +186,32 @@ code,.m{font-family:var(--mono)}
 .vs div{padding:12px 14px;border:1px solid var(--line);border-radius:8px}.vs b{display:block;font-size:18px;font-weight:700;margin-top:5px}
 .outc{margin-top:10px;padding:12px 14px;border:1px solid var(--c);border-radius:8px;font-size:15.5px;line-height:1.42;color:var(--ink2);background:color-mix(in srgb,var(--c) 6%,transparent)}.outc b{color:var(--c)}
 
+/* open question · reclass ownership */
+.rq-ex{display:grid;grid-template-columns:1fr 40px 1fr 40px 1fr 40px 1fr;align-items:center;margin-top:22px}
+.rq-ex .card{padding:14px 20px;height:112px;border-top:3px solid var(--c)}
+.rq-ex .lab{color:var(--c);font-size:11px}
+.rq-ex b{display:block;font-size:28px;font-weight:700;letter-spacing:-.03em;margin-top:4px}
+.rq-ex p{font-size:15px;line-height:1.3;color:var(--ink2);margin-top:2px}
+.rq-ex .ar{text-align:center;font-size:26px;color:var(--dim)}
+.rq-ex .gap{border-style:dashed;border-color:var(--a);box-shadow:0 0 30px color-mix(in srgb,var(--a) 22%,transparent)}
+.rq{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:18px}
+.rq>.card{padding:22px 26px;height:380px;border-top:3px solid var(--c);position:relative}
+.rq .id{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--c)}
+.rq .id i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border:1.5px solid var(--c);border-radius:6px;font-size:16px;font-weight:700;letter-spacing:0}
+.rq .id span{margin-left:auto;padding:5px 9px;border:1px solid var(--c);border-radius:5px;font-size:10.5px;letter-spacing:.14em;background:color-mix(in srgb,var(--c) 10%,transparent)}
+.rq h4{font-size:28px;font-weight:700;letter-spacing:-.025em;margin-top:10px}
+.rq .hand{display:grid;grid-template-columns:1fr 26px 1fr 26px 1fr;align-items:stretch;margin-top:14px}
+.rq .hand div{padding:10px 13px;border:1px solid var(--line);border-radius:8px;background:var(--node);font-size:15.5px;line-height:1.34;color:var(--ink2)}
+.rq .hand div.x{border-style:dashed;border-color:color-mix(in srgb,var(--c) 60%,transparent)}
+.rq .hand .lab{display:block;font-size:10.5px;margin-bottom:4px}.rq .hand .x .lab{color:var(--c)}
+.rq .hand div.does{border-color:var(--c);background:color-mix(in srgb,var(--c) 9%,transparent)}
+.rq .hand em{font-style:normal;align-self:center;text-align:center;color:var(--dim);font-size:20px}
+.rq .pc{display:grid;grid-template-columns:1fr 1fr;gap:6px 26px;margin-top:16px;font-size:16.5px;line-height:1.36;color:var(--ink2)}
+.rq .pc div{padding-left:22px;position:relative}
+.rq .pc div::before{position:absolute;left:0;top:0;font-family:var(--mono);font-weight:700}
+.rq .pc .y::before{content:"+";color:var(--t)}.rq .pc .n::before{content:"–";color:var(--r)}
+.rq-st>div{padding:14px 22px;font-size:16.5px}
+
 /* 06 flow */
 .fl{padding-top:92px}
 .fl h2{font-size:42px;margin-top:10px}
@@ -489,7 +515,42 @@ code,.m{font-family:var(--mono)}
       <div><span class="lab">If Visa reclassifies</span><b>{{BA7}} reclass</b></div>
       <div><span class="lab">1 · Visa returns the settled rate</span>Clearing checks fail, so Visa reclassifies and sends an advice ({{TC04|TC 04, TCR 9}}) with the settled program, rate and per-transaction amount. Not a dollar difference.</div>
       <div><span class="lab">2 · Stratus matches and passes it on</span>Stratus matches the advice to the original transaction and sends the settled values to itSettlement.</div>
-      <div><span class="lab">3 · Settlement calculates and adjusts</span>itSettlement works out the difference from what it billed under BK110 and posts it under {{BK104}}, as reclass adjustments are today. It may need its own code later.</div>
+      <div><span class="lab">3 · Settlement calculates and adjusts · <span class="pend">open, see next page</span></span>itSettlement works out the difference from what it billed under BK110 and posts it under {{BK104}}, as reclass adjustments are today. It may need its own code later.</div>
+    </div>
+  </section>
+
+  <!-- OPEN QUESTION · RECLASS OWNERSHIP -->
+  <section data-label="Open question · reclass">
+    <div class="kick a" style="color:var(--a)">Open question · who calculates the reclass adjustment</div>
+    <h2 class="a" style="--d:120;font-size:50px">Visa sends the corrected rate. <em>Who turns it into dollars?</em></h2>
+    <div class="rq-ex a" style="--d:260">
+      <div class="card" style="--c:var(--t)"><span class="lab">1 · Billed at submission</span><b>$2.40</b><p>$100 sale at the promised rate, under {{BK110}}.</p></div>
+      <div class="ar">→</div>
+      <div class="card" style="--c:var(--p)"><span class="lab">2 · Visa reclassifies ({{BA7}})</span><b>3.150 % + $0.10</b><p>A settled rate arrives, not a dollar amount.</p></div>
+      <div class="ar">→</div>
+      <div class="card gap" style="--c:var(--a)"><span class="lab">3 · The open step</span><b>$3.25 − $2.40</b><p>Settled fee minus what was billed.</p></div>
+      <div class="ar">→</div>
+      <div class="card" style="--c:var(--v)"><span class="lab">4 · Posted to the merchant</span><b>+ $0.85</b><p>Adjustment under {{BK104}}, same cycle.</p></div>
+    </div>
+    <div class="rq">
+      <div class="card a" style="--d:400;--c:var(--v)">
+        <div class="id"><i>A</i>Settlement calculates<span>Assumed in this deck</span></div>
+        <h4>Stratus passes the rate. Settlement does the math.</h4>
+        <div class="hand"><div><span class="lab">Stratus</span>Matches the advice to the original sale.</div><em>→</em><div class="x"><span class="lab">Sends</span>Visa's settled program and rate, with a reference to the sale.</div><em>→</em><div class="does"><span class="lab">Settlement</span>Finds what it billed, prices the settled rate, posts the difference.</div></div>
+        <div class="pc"><div class="y">One owner for all money math.</div><div class="n">Settlement must be able to find the bill for a single sale.</div><div class="y">Measured against what was actually billed.</div><div class="n">Needs a new input from Stratus.</div><div class="y">Believed to match how reclasses work today.</div></div>
+      </div>
+      <div class="card a" style="--d:500;--c:var(--a)">
+        <div class="id"><i>B</i>Stratus calculates</div>
+        <h4>Stratus does the math. Settlement posts it.</h4>
+        <div class="hand"><div class="does"><span class="lab">Stratus</span>Matches, prices the promised and the settled rate, takes the difference.</div><em>→</em><div class="x"><span class="lab">Sends</span>A dollar amount, in an adjustment {{feestring|fee string}}.</div><em>→</em><div><span class="lab">Settlement</span>Posts the amount it is given.</div></div>
+        <div class="pc"><div class="y">Stratus already holds both rates and the sale.</div><div class="n">Money math in two systems; rounding and discount rules duplicated.</div><div class="y">Smallest change in Settlement.</div><div class="n">Measured against the promise, not the bill.</div><div class="y">Reuses the fee-string hand-off.</div><div class="n">Stratus is pricing again.</div></div>
+      </div>
+    </div>
+    <div class="strip rq-st a" style="--d:640;margin-top:18px">
+      <div><span class="lab">Decides it · Settlement team</span>Can Settlement find what it billed for a single sale, or does it keep only totals?</div>
+      <div><span class="lab">Confirm · Settlement team</span>Who calculates today's reclass amounts under BK104?</div>
+      <div><span class="lab">Needed either way · Stratus team</span>What key ties Visa's advice to the original sale?</div>
+      <div><span class="lab">Either way</span>Assurance check 3 verifies the adjustment independently. Rates shown are illustrative.</div>
     </div>
   </section>
 
@@ -970,7 +1031,7 @@ function T(s){return s.replace(/\{\{(\w+)(?:\|([^}]+))?\}\}/g,function(_,k,l){re
     if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){e.preventDefault();next()}
     else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();prev()}
     else if(e.key==="Home")go(0);else if(e.key==="End")go(slides.length-1)});
-  /* hash: #p6.9  or  #p6.9/3/ba7 (flow, outcome)  or  #p8/DEL-001 */
+  /* hash: #p8.9  or  #p8.9/3/ba7 (flow, outcome)  or  #p11/DEL-001 */
   var m=/^#p(\d+)(?:\.(\d+))?(?:\/(\d)\/(\w+))?(?:\/(DEL-\d+))?/.exec(location.hash);
   if(m&&m[3])SC.flow.cfg(+m[3],m[4],!!m[2]);
   go(m?+m[1]-1:0,m&&m[2]?+m[2]:0);
