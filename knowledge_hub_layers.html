@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knowledge Hub: three layers joined by tags</title>
+
+<!-- =====================================================================
+     CONTENT DATA BLOCK
+     All names below are illustrative. Edit categories, products, systems,
+     capabilities and tags here; the layout and wiring redraw themselves.
+     A tag is "<SYSTEM ID>:<capability index>", e.g. "RTE:1" = Routing
+     Engine, second capability.
+     ===================================================================== -->
+<script>
+const ROOT = "Merchant Services";
+
+const CATS = [
+  { id: "ecom", name: "Ecommerce & Online Payments" },
+  { id: "plat", name: "Platform" },
+  { id: "opt",  name: "Optimization Services" },
+  { id: "net",  name: "Network" }
+];
+
+const SYS = [
+  { id: "GW",   name: "Payment Gateway",      caps: ["API ingress", "Checkout session", "Payment methods"] },
+  { id: "AUTH", name: "Authorization Engine", caps: ["Auth request", "Capture & void", "Retry logic"] },
+  { id: "TOK",  name: "Token Vault",          caps: ["Tokenize", "Detokenize", "Token lifecycle"] },
+  { id: "RTE",  name: "Routing Engine",       caps: ["Route selection", "Rule evaluation", "Failover"] },
+  { id: "RISK", name: "Risk Engine",          caps: ["Fraud scoring", "3DS challenge", "Velocity checks"] },
+  { id: "MPL",  name: "Merchant Platform",    caps: ["Onboarding", "Merchant config", "Reporting"] }
+];
+
+/* Keep products grouped by category, in CATS order. */
+const PRODS = [
+  { id: "p0", cat: "ecom", name: "Online Checkout",     tags: ["GW:1", "AUTH:0", "RISK:1"] },
+  { id: "p1", cat: "ecom", name: "Payment Links",       tags: ["GW:1", "MPL:1"] },
+  { id: "p2", cat: "plat", name: "Merchant Onboarding", tags: ["MPL:0", "MPL:1", "RISK:2"] },
+  { id: "p3", cat: "plat", name: "Developer APIs",      tags: ["GW:0", "GW:2", "MPL:2"] },
+  { id: "p4", cat: "opt",  name: "Smart Routing",       tags: ["RTE:0", "RTE:1", "AUTH:2"] },
+  { id: "p5", cat: "opt",  name: "Fraud Protection",    tags: ["RISK:0", "RISK:1", "RISK:2"] },
+  { id: "p6", cat: "net",  name: "Network Tokens",      tags: ["TOK:0", "TOK:2", "AUTH:0"] },
+  { id: "p7", cat: "net",  name: "Account Updater",     tags: ["TOK:2", "AUTH:2"] }
+];
+
+/* The automatic tour. type: prod | cap | sys | cat */
+const TOUR = [
+  { type: "prod", id: "p4" },
+  { type: "cap",  id: "TOK:2" },
+  { type: "prod", id: "p0" },
+  { type: "cap",  id: "GW:1" },
+  { type: "cat",  id: "plat" },
+  { type: "sys",  id: "RISK" },
+  { type: "prod", id: "p6" },
+  { type: "cap",  id: "AUTH:2" }
+];
+const STEP_MS = 5200;
+</script>
+
+<style>
+:root{
+  --bg:#02040a; --text:#f4f7ff; --muted:#a3acc4; --dim:#66738f;
+  --line:rgba(110,160,255,.14);
+  --arch:#00e5ff;   /* layer 1: architecture */
+  --prod:#ffb85c;   /* layer 2: product knowledge */
+  --tax:#96b9ff;    /* layer 3: taxonomy */
+  --head:"Bahnschrift","DIN Alternate","Avenir Next Condensed","Arial Narrow","Segoe UI",sans-serif;
+  --body:"Segoe UI","Avenir Next","Helvetica Neue",system-ui,sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden}
+body{font-family:var(--body);color:var(--text);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000}
+#stage{position:relative;flex:none;width:1920px;height:1080px;overflow:hidden;
+  background:radial-gradient(1100px 600px at 50% 112%,rgba(0,229,255,.16),transparent 65%),
+             radial-gradient(900px 500px at 88% -10%,rgba(150,185,255,.14),transparent 60%),var(--bg)}
+#stage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.8;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 0%,transparent 80%);mask-image:radial-gradient(ellipse at 50% 45%,#000 0%,transparent 80%)}
+
+/* ---------- header ---------- */
+header{position:absolute;left:48px;right:48px;top:26px;display:flex;justify-content:space-between;align-items:flex-end}
+.eyebrow{font-family:var(--head);font-size:14px;letter-spacing:.34em;text-transform:uppercase;color:var(--arch)}
+h1{font-family:var(--head);font-weight:400;font-size:44px;letter-spacing:.04em;text-transform:uppercase;margin-top:6px;
+  background:linear-gradient(100deg,#fff 10%,#96b9ff 60%,#00e5ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{max-width:760px;font-size:17px;line-height:1.45;color:var(--muted);text-align:right}
+.sub b{color:var(--arch);font-weight:600}
+
+/* ---------- layers ---------- */
+.layer{position:absolute;left:48px;right:48px;border:1px solid;border-radius:8px;
+  opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .8s var(--ease)}
+.layer.in{opacity:1;transform:none}
+.layer .lab{position:absolute;left:0;top:0;bottom:0;width:232px;padding:16px 18px;border-right:1px solid;display:flex;flex-direction:column;justify-content:center}
+.lab .n{font-family:var(--head);font-size:13px;letter-spacing:.3em;text-transform:uppercase}
+.lab .t{font-family:var(--head);font-size:23px;line-height:1.12;letter-spacing:.04em;text-transform:uppercase;margin-top:8px;color:#fff}
+.lab .d{font-size:14px;line-height:1.4;color:var(--muted);margin-top:10px}
+.layer .body{position:absolute;left:232px;right:0;top:0;bottom:0;padding:16px 18px}
+
+#L3{top:136px;height:164px;border-color:rgba(150,185,255,.4);background:rgba(150,185,255,.035)}
+#L3 .lab{border-color:rgba(150,185,255,.25)} #L3 .n{color:var(--tax)}
+#L2{top:366px;height:250px;border-color:rgba(255,184,92,.45);background:rgba(255,184,92,.03);box-shadow:0 18px 40px -22px rgba(255,184,92,.35)}
+#L2 .lab{border-color:rgba(255,184,92,.25)} #L2 .n{color:var(--prod)}
+#L1{top:690px;height:262px;border-color:rgba(0,229,255,.5);background:rgba(0,229,255,.03);box-shadow:0 18px 40px -22px rgba(0,229,255,.4)}
+#L1 .lab{border-color:rgba(0,229,255,.25)} #L1 .n{color:var(--arch)}
+
+.gap{position:absolute;left:66px;font-family:var(--head);font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);
+  opacity:0;transition:opacity .8s ease}
+.gap.in{opacity:1}
+.gap i{font-style:normal;color:var(--arch)}
+
+/* ---------- layer 3: taxonomy ---------- */
+#root{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:7px 22px;border-radius:20px;
+  font-family:var(--head);font-size:17px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;
+  border:1.5px solid rgba(150,185,255,.7);background:rgba(150,185,255,.1);transition:all .4s ease}
+#cats{position:absolute;left:18px;right:18px;bottom:16px;display:grid;gap:14px}
+.cat{height:62px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 12px;border-radius:6px;cursor:pointer;
+  font-family:var(--head);font-size:19px;letter-spacing:.05em;text-transform:uppercase;
+  border:1.5px solid rgba(150,185,255,.5);background:rgba(150,185,255,.06);transition:all .4s ease}
+
+/* ---------- layer 2: products ---------- */
+#prods{display:grid;gap:14px;height:100%}
+.prod{position:relative;padding:13px 13px 10px;border-radius:6px;cursor:pointer;
+  border:1.5px solid rgba(255,184,92,.5);background:rgba(255,184,92,.05);transition:all .4s ease}
+.prod .pn{font-family:var(--head);font-size:19px;letter-spacing:.04em;text-transform:uppercase;line-height:1.15;color:#fff;min-height:44px}
+.prod .kb{display:flex;align-items:center;gap:9px;margin:8px 0 10px;font-size:11.5px;letter-spacing:.06em;white-space:nowrap;text-transform:uppercase;color:var(--prod)}
+.doc{flex:none;width:22px;height:26px;border:1.5px solid var(--prod);border-radius:2px;padding:4px 3px;display:flex;flex-direction:column;gap:3px}
+.doc span{height:1.5px;background:var(--prod);opacity:.8}
+.doc span:nth-child(2){width:70%} .doc span:nth-child(4){width:50%}
+.tags{display:flex;flex-direction:column;gap:5px}
+.tag{display:flex;align-items:center;gap:6px;height:25px;padding:0 7px;border-radius:4px;font-size:13px;white-space:nowrap;overflow:hidden;
+  border:1px solid rgba(0,229,255,.5);background:rgba(0,229,255,.07);color:#d6f9ff;transition:all .4s ease}
+.tag b{font-family:var(--head);font-weight:400;font-size:12px;letter-spacing:.08em;color:var(--arch)}
+.tag::before{content:"#";color:var(--arch);opacity:.7;font-size:12px}
+
+/* ---------- layer 1: systems ---------- */
+#syss{display:grid;gap:14px;height:100%}
+.sys{position:relative;padding:12px 13px;border-radius:6px;cursor:pointer;overflow:hidden;
+  border:1.5px solid rgba(0,229,255,.55);background:rgba(0,229,255,.045);transition:all .4s ease}
+.sys .sh{display:flex;align-items:center;gap:9px;min-height:30px}
+.sys .sid{flex:none;font-family:var(--head);font-size:12px;letter-spacing:.1em;padding:3px 7px;border-radius:3px;color:#02040a;background:var(--arch)}
+.sys .sn{font-family:var(--head);font-size:18px;letter-spacing:.04em;text-transform:uppercase;line-height:1.1;color:#fff}
+.caps{display:flex;flex-direction:column;gap:6px;margin-top:11px}
+.cap{height:30px;display:flex;align-items:center;padding:0 10px;border-radius:4px;font-size:14.5px;cursor:pointer;
+  border:1px solid rgba(0,229,255,.45);background:rgba(0,229,255,.06);color:#d6f9ff;transition:all .4s ease}
+.cap.untagged{border-style:dashed;border-color:rgba(163,172,196,.5);background:transparent;color:var(--muted)}
+.sys .src{position:absolute;left:13px;right:13px;bottom:10px;display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.sys .src code{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--arch);font-size:13px;letter-spacing:0}
+.sys .bar{flex:1;height:3px;border-radius:2px;background:rgba(0,229,255,.14);position:relative;overflow:hidden}
+.sys .bar::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-40%;background:linear-gradient(90deg,transparent,var(--arch),transparent);animation:scan 3.2s linear infinite}
+.sys:nth-child(2n) .bar::after{animation-delay:-1.1s} .sys:nth-child(3n) .bar::after{animation-delay:-2.2s}
+@keyframes scan{to{left:100%}}
+
+/* ---------- focus states ---------- */
+#stage.focus .prod:not(.on),#stage.focus .sys:not(.on),#stage.focus .cat:not(.on){opacity:.3}
+#stage.focus .prod.on .tag:not(.on){opacity:.3}
+#stage.focus .sys.on .cap:not(.on){opacity:.35}
+#root.on,.cat.on{border-color:#fff;background:rgba(150,185,255,.22);box-shadow:0 0 18px rgba(150,185,255,.55)}
+.prod.on{border-color:var(--prod);background:rgba(255,184,92,.13);box-shadow:0 0 20px rgba(255,184,92,.5)}
+.sys.on{border-color:var(--arch);box-shadow:0 0 20px rgba(0,229,255,.45)}
+.tag.on,.cap.on{border-color:#fff;background:rgba(0,229,255,.28);color:#fff;box-shadow:0 0 12px rgba(0,229,255,.7)}
+
+/* ---------- wires ---------- */
+#wires{position:absolute;inset:0;width:1920px;height:1080px;pointer-events:none;opacity:0;transition:opacity 1s ease}
+#wires.in{opacity:1}
+#wires path{fill:none;stroke-width:1.2;opacity:.2;transition:opacity .4s ease,stroke-width .4s ease}
+#wires path.tx{stroke:var(--tax)} #wires path.tg{stroke:var(--arch)}
+#stage.focus #wires path{opacity:.05}
+#stage.focus #wires path.on{opacity:.95;stroke-width:2.2;stroke-dasharray:7 7;animation:dash 1s linear infinite;filter:drop-shadow(0 0 5px currentColor)}
+#stage.focus.up #wires path.on{animation-direction:reverse}
+#wires path.tx{color:var(--tax)} #wires path.tg{color:var(--arch)}
+@keyframes dash{to{stroke-dashoffset:-14}}
+#wires circle{fill:#fff;filter:drop-shadow(0 0 6px #fff)}
+
+/* ---------- caption ---------- */
+footer{position:absolute;left:48px;right:48px;top:972px;height:84px;display:flex;align-items:center;gap:22px;padding:0 22px;border-radius:8px;
+  border:1px solid rgba(110,160,255,.3);background:rgba(8,12,24,.75);opacity:0;transition:opacity .8s ease}
+footer.in{opacity:1}
+#dir{flex:none;width:210px;font-family:var(--head);font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:var(--arch);line-height:1.35}
+#dir small{display:block;font-size:12px;letter-spacing:.16em;color:var(--dim)}
+#say{flex:1;font-size:19px;line-height:1.4;color:var(--text);transition:opacity .3s ease}
+#say b{font-weight:600;color:#fff}
+#say .p{color:var(--prod)} #say .a{color:var(--arch)} #say .x{color:var(--tax)}
+.side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+#play{padding:7px 16px;border-radius:5px;font-family:var(--head);font-size:14px;letter-spacing:.14em;text-transform:uppercase;border:1.5px solid rgba(0,229,255,.6);background:rgba(0,229,255,.08)}
+#play:hover{background:rgba(0,229,255,.2)}
+.legend{font-size:12.5px;color:var(--dim);white-space:nowrap}
+.legend span{display:inline-block;width:18px;height:10px;border:1px dashed rgba(163,172,196,.7);border-radius:2px;vertical-align:-1px;margin-right:6px}
+#prog{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--arch);box-shadow:0 0 8px var(--arch)}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+
+<body>
+<div id="viewport"><div id="stage">
+
+  <header>
+    <div>
+      <p class="eyebrow">Neuro &middot; Knowledge Hub concept</p>
+      <h1>Three layers, joined by tags</h1>
+    </div>
+    <p class="sub">Product knowledge carries <b>system and capability tags</b>. Each tag is an ID owned by the architecture layer, so a product traces down to the code summary and a capability traces back up to every product that relies on it.</p>
+  </header>
+
+  <section class="layer" id="L3">
+    <div class="lab"><p class="n">Layer 3</p><p class="t">Product Taxonomy</p><p class="d">How the business groups its products. Navigation only, no knowledge stored here.</p></div>
+    <div class="body"><div id="root"></div><div id="cats"></div></div>
+  </section>
+
+  <p class="gap" id="g1" style="top:323px">Product belongs to <i>one</i> category</p>
+
+  <section class="layer" id="L2">
+    <div class="lab"><p class="n">Layer 2</p><p class="t">Product Construct Knowledge Hub</p><p class="d">One knowledge base per product. Each one is tagged with the systems and capabilities it depends on.</p></div>
+    <div class="body"><div id="prods"></div></div>
+  </section>
+
+  <p class="gap" id="g2" style="top:643px"><i>#Tags</i> are the join</p>
+
+  <section class="layer" id="L1">
+    <div class="lab"><p class="n">Layer 1</p><p class="t">Architectural Knowledge Hub</p><p class="d">Systems and their capabilities, summarised from our code. Owns the tag IDs.</p></div>
+    <div class="body"><div id="syss"></div></div>
+  </section>
+
+  <svg id="wires" viewBox="0 0 1920 1080"><g id="wp"></g><g id="wd"></g></svg>
+
+  <footer>
+    <div id="dir"></div>
+    <p id="say"></p>
+    <div class="side">
+      <button id="play">Pause tour</button>
+      <p class="legend"><span></span>Capability no product tags yet &middot; names are illustrative</p>
+    </div>
+    <div id="prog"></div>
+  </footer>
+
+</div></div>
+
+<script>
+(function(){
+const $ = s => document.querySelector(s);
+const stage = $("#stage");
+const NS = "http://www.w3.org/2000/svg";
+const reduced = matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+/* ---------- scale stage to window ---------- */
+function fit(){ stage.style.transform = "scale(" + Math.min(innerWidth/1920, innerHeight/1080) + ")"; }
+addEventListener("resize", fit); fit();
+
+/* ---------- lookups ---------- */
+const catById = Object.fromEntries(CATS.map(c => [c.id, c]));
+const sysById = Object.fromEntries(SYS.map(s => [s.id, s]));
+const prodById = Object.fromEntries(PRODS.map(p => [p.id, p]));
+const capName = t => { const [s, i] = t.split(":"); return sysById[s].caps[+i]; };
+const sysOf = t => t.split(":")[0];
+const usedBy = t => PRODS.filter(p => p.tags.includes(t));
+const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+
+/* ---------- build DOM ---------- */
+const el = { cat:{}, prod:{}, tag:{}, sys:{}, cap:{} };
+function mk(tag, cls, html){ const e = document.createElement(tag); if(cls) e.className = cls; if(html != null) e.innerHTML = html; return e; }
+
+$("#root").textContent = ROOT;
+const cats = $("#cats");
+cats.style.gridTemplateColumns = CATS.map(c => PRODS.filter(p => p.cat === c.id).length + "fr").map(f => "minmax(0," + f + ")").join(" ");
+CATS.forEach(c => { const e = mk("div", "cat", c.name); cats.appendChild(e); el.cat[c.id] = e; bind(e, {type:"cat", id:c.id}); });
+
+const prods = $("#prods");
+prods.style.gridTemplateColumns = "repeat(" + PRODS.length + ",minmax(0,1fr))";
+PRODS.forEach(p => {
+  const e = mk("div", "prod", '<p class="pn">' + p.name + '</p><div class="kb"><div class="doc"><span></span><span></span><span></span><span></span></div>Knowledge base</div>');
+  const tags = mk("div", "tags");
+  p.tags.forEach(t => { const g = mk("div", "tag", "<b>" + sysOf(t) + "</b>" + capName(t)); tags.appendChild(g); el.tag[p.id + "|" + t] = g; });
+  e.appendChild(tags); prods.appendChild(e); el.prod[p.id] = e; bind(e, {type:"prod", id:p.id});
+});
+
+const syss = $("#syss");
+syss.style.gridTemplateColumns = "repeat(" + SYS.length + ",minmax(0,1fr))";
+SYS.forEach(s => {
+  const e = mk("div", "sys", '<div class="sh"><span class="sid">' + s.id + '</span><span class="sn">' + s.name + "</span></div>");
+  const caps = mk("div", "caps");
+  s.caps.forEach((c, i) => {
+    const key = s.id + ":" + i, g = mk("div", "cap" + (usedBy(key).length ? "" : " untagged"), c);
+    caps.appendChild(g); el.cap[key] = g; bind(g, {type:"cap", id:key});
+  });
+  e.appendChild(caps);
+  e.appendChild(mk("div", "src", "<code>&lt;/&gt;</code>from code<div class=\"bar\"></div>"));
+  syss.appendChild(e); el.sys[s.id] = e; bind(e, {type:"sys", id:s.id});
+});
+
+/* ---------- wires ---------- */
+let wires = [];
+function box(e){
+  const s = stage.getBoundingClientRect(), r = e.getBoundingClientRect(), k = s.width / 1920;
+  return { x:(r.left - s.left)/k, y:(r.top - s.top)/k, w:r.width/k, h:r.height/k };
+}
+function curve(x1, y1, x2, y2){ const m = (y1 + y2) / 2; return "M" + x1 + "," + y1 + " C" + x1 + "," + m + " " + x2 + "," + m + " " + x2 + "," + y2; }
+function drawWires(){
+  const g = $("#wp"); g.innerHTML = ""; wires = [];
+  const add = (cls, key, d) => { const p = document.createElementNS(NS, "path"); p.setAttribute("class", cls); p.setAttribute("d", d); g.appendChild(p);
+    wires.push({ key, el:p, len:p.getTotalLength(), ph:Math.random() }); };
+  const r = box($("#root"));
+  CATS.forEach(c => { const b = box(el.cat[c.id]); add("tx", "root>" + c.id, curve(r.x + r.w/2, r.y + r.h, b.x + b.w/2, b.y)); });
+  PRODS.forEach(p => {
+    const b = box(el.prod[p.id]), c = box(el.cat[p.cat]), cx = b.x + b.w/2;
+    add("tx", p.cat + ">" + p.id, curve(Math.max(c.x + 30, Math.min(c.x + c.w - 30, cx)), c.y + c.h, cx, b.y));
+    p.tags.forEach((t, i) => {
+      const [sid, ci] = t.split(":"), s = box(el.sys[sid]), n = sysById[sid].caps.length;
+      add("tg", p.id + ">" + t, curve(cx + (i - (p.tags.length - 1)/2) * 22, b.y + b.h, s.x + s.w * (+ci + 1)/(n + 1), s.y));
+    });
+  });
+  apply();
+}
+
+/* ---------- selection ---------- */
+let cur = null, onEls = [], onWires = new Set();
+function resolve(sel){
+  const E = new Set(), W = new Set(); let up = false, dir = "", say = "";
+  const lightProd = (p, tags) => {
+    E.add(el.prod[p.id]); E.add(el.cat[p.cat]); E.add($("#root"));
+    W.add("root>" + p.cat); W.add(p.cat + ">" + p.id);
+    tags.forEach(t => { E.add(el.tag[p.id + "|" + t]); E.add(el.cap[t]); E.add(el.sys[sysOf(t)]); W.add(p.id + ">" + t); });
+  };
+  if(sel.type === "prod"){
+    const p = prodById[sel.id]; lightProd(p, p.tags);
+    const ss = [...new Set(p.tags.map(sysOf))].map(s => sysById[s].name);
+    dir = "Product &rarr; Code<small>Top-down trace</small>";
+    say = '<b class="p">' + p.name + '</b> sits under <span class="x">' + catById[p.cat].name + "</span>. Its knowledge base carries " + plural(p.tags.length, "tag") +
+          ' that resolve to <span class="a">' + list(ss) + "</span>: the code-level truth behind the product story.";
+  } else if(sel.type === "cat"){
+    const ps = PRODS.filter(p => p.cat === sel.id); ps.forEach(p => lightProd(p, p.tags));
+    const ss = new Set(ps.flatMap(p => p.tags.map(sysOf)));
+    dir = "Category &rarr; Code<small>Footprint of a product line</small>";
+    say = '<span class="x"><b>' + catById[sel.id].name + "</b></span> holds " + plural(ps.length, "product") + ' (<span class="p">' + list(ps.map(p => p.name)) +
+          '</span>). Together their tags reach <span class="a">' + plural(ss.size, "system") + "</span> in the architecture layer.";
+  } else {
+    up = true;
+    const tags = sel.type === "cap" ? [sel.id] : sysById[sel.id].caps.map((c, i) => sel.id + ":" + i);
+    const sid = sel.type === "cap" ? sysOf(sel.id) : sel.id;
+    E.add(el.sys[sid]); tags.forEach(t => E.add(el.cap[t]));
+    const ps = PRODS.filter(p => p.tags.some(t => tags.includes(t)));
+    ps.forEach(p => lightProd(p, p.tags.filter(t => tags.includes(t))));
+    const cs = [...new Set(ps.map(p => catById[p.cat].name))];
+    const what = sel.type === "cap" ? sysById[sid].name + " &middot; " + capName(sel.id) : sysById[sid].name;
+    dir = "Code &rarr; Product<small>Bottom-up impact</small>";
+    say = ps.length
+      ? '<b class="a">' + what + "</b> is tagged by " + plural(ps.length, "product") + ' (<span class="p">' + list(ps.map(p => p.name)) + '</span>) under <span class="x">' + list(cs) +
+        "</span>. When this code changes, these are the knowledge bases to re-check."
+      : '<b class="a">' + what + "</b> has no product tagging it yet. Either a coverage gap in the product knowledge, or a capability no product is built on.";
+  }
+  return { E, W, up, dir, say };
+}
+function apply(){
+  onEls.forEach(e => e.classList.remove("on")); onEls = [];
+  wires.forEach(w => w.el.classList.remove("on")); onWires = new Set();
+  stage.classList.toggle("focus", !!cur);
+  if(!cur){ return; }
+  const r = resolve(cur);
+  stage.classList.toggle("up", r.up);
+  r.E.forEach(e => { e.classList.add("on"); onEls.push(e); });
+  wires.forEach(w => { if(r.W.has(w.key)){ w.el.classList.add("on"); onWires.add(w); } });
+  $("#dir").innerHTML = r.dir; $("#say").innerHTML = r.say;
+}
+function select(sel){ cur = sel; apply(); }
+
+/* ---------- travelling dots ---------- */
+const dots = [];
+function tick(now){
+  let n = 0;
+  if(cur && !reduced){
+    const up = stage.classList.contains("up");
+    onWires.forEach(w => {
+      for(let j = 0; j < 2; j++){
+        let t = (now / 1700 + w.ph + j / 2) % 1; if(up) t = 1 - t;
+        const pt = w.el.getPointAtLength(t * w.len);
+        let d = dots[n]; if(!d){ d = document.createElementNS(NS, "circle"); d.setAttribute("r", 3.2); $("#wd").appendChild(d); dots[n] = d; }
+        d.setAttribute("cx", pt.x); d.setAttribute("cy", pt.y); d.style.display = ""; n++;
+      }
+    });
+  }
+  for(let i = n; i < dots.length; i++) dots[i].style.display = "none";
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ---------- tour, hover, pin ---------- */
+let playing = true, step = -1, timer = null, hovering = false;
+const prog = $("#prog");
+function runProg(){ prog.style.transition = "none"; prog.style.width = "0"; void prog.offsetWidth; prog.style.transition = "width " + STEP_MS + "ms linear"; prog.style.width = "100%"; }
+function stopProg(){ prog.style.transition = "none"; prog.style.width = "0"; }
+function next(){ step = (step + 1) % TOUR.length; select(TOUR[step]); runProg(); }
+function start(){ clearInterval(timer); if(!playing) return; next(); timer = setInterval(next, STEP_MS); }
+function setPlaying(v){ playing = v; $("#play").textContent = v ? "Pause tour" : "Play tour"; clearInterval(timer); if(v) start(); else stopProg(); }
+function bind(e, sel){
+  e.addEventListener("mouseenter", ev => { if(!ready) return; hovering = true; clearInterval(timer); stopProg(); select(sel); ev.stopPropagation(); });
+  e.addEventListener("mouseleave", () => { if(!ready) return; hovering = false;
+    const parent = e.classList.contains("cap") ? e.closest(".sys") : null;
+    if(parent && parent.matches(":hover")){ select({type:"sys", id:Object.keys(el.sys).find(k => el.sys[k] === parent)}); return; }
+    if(playing){ clearInterval(timer); timer = setTimeout(() => { if(!hovering) start(); }, 900); } });
+  e.addEventListener("click", ev => { ev.stopPropagation(); setPlaying(false); select(sel); });
+}
+$("#play").addEventListener("click", () => setPlaying(!playing));
+addEventListener("keydown", e => {
+  if(e.key === " "){ e.preventDefault(); setPlaying(!playing); }
+  if(e.key === "ArrowRight" || e.key === "ArrowLeft"){ setPlaying(false); step = (step + (e.key === "ArrowRight" ? 1 : TOUR.length - 1)) % TOUR.length; select(TOUR[step]); }
+});
+addEventListener("resize", () => { if(ready) drawWires(); });
+
+/* ---------- intro: built from the code up ---------- */
+let ready = false;
+const seq = [[150, "#L1"], [800, "#L2"], [1450, "#L3"], [1450, "#g1"], [800, "#g2"]];
+seq.forEach(([t, s]) => setTimeout(() => $(s).classList.add("in"), reduced ? 0 : t));
+setTimeout(() => { drawWires(); $("#wires").classList.add("in"); $("footer").classList.add("in"); ready = true; start(); }, reduced ? 50 : 2500);
+})();
+</script>
+</body>
+</html>
