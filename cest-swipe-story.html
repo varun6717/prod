@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CEST swipe story | Monthly transaction counts</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --panel: #ffffff; --ink: #1b1a17; --muted: #6b675f; --line: #e4e1da;
+    --soft: #f0eee9; --keyed: #c2610c; --swy: #0a8f6a; --swn: #4b4fd6; --accent: #1b1a17;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 30px rgba(0,0,0,.06);
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1117; --panel: #161a22; --ink: #eef0f4; --muted: #98a0ae; --line: #262c38;
+    --soft: #1c212b; --keyed: #f5a524; --swy: #34d399; --swn: #8b93ff; --accent: #eef0f4;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 30px rgba(0,0,0,.35);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px 80px; }
+
+  header.top { padding: 44px 0 22px; display: flex; gap: 24px; align-items: flex-end; justify-content: space-between; }
+  .eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  h1 { font-size: clamp(28px, 3.6vw, 44px); line-height: 1.08; margin: 8px 0 10px; letter-spacing: -.025em; font-weight: 700; }
+  .lede { color: var(--muted); max-width: 720px; margin: 0; font-size: 17px; }
+  .ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 999px;
+    padding: 7px 14px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .ghost:hover { color: var(--ink); border-color: var(--muted); }
+
+  /* stage rail */
+  nav.rail { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px); padding: 12px 0; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .rail-in { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .step { text-align: left; background: transparent; border: 1px solid transparent; border-radius: 12px;
+    padding: 10px 12px; cursor: pointer; font: inherit; color: var(--muted); display: flex; gap: 10px; align-items: center;
+    transition: background .2s, color .2s, border-color .2s; }
+  .step:hover { background: var(--soft); color: var(--ink); }
+  .step .n { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid currentColor;
+    display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+  .step .t { font-size: 13px; line-height: 1.25; }
+  .step .t b { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; opacity: .75; }
+  .step.on { background: var(--panel); color: var(--ink); border-color: var(--line); box-shadow: var(--shadow); }
+  .step.on .n { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+  /* stage */
+  .stage { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 18px; align-items: stretch; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+  .chart { padding: 20px 20px 10px; }
+  .chart h2 { margin: 0; font-size: 15px; font-weight: 600; }
+  .chart .sub { color: var(--muted); font-size: 13px; margin: 2px 0 10px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; margin-bottom: 4px; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; transition: opacity .3s; }
+  .legend i { width: 18px; height: 4px; border-radius: 2px; background: var(--c); }
+  .legend .dim { opacity: .3; }
+  svg { display: block; width: 100%; height: auto; }
+  .grid { stroke: var(--line); stroke-width: 1; }
+  .axis { fill: var(--muted); font-size: 12px; }
+  .band { fill: var(--ink); opacity: 0; transition: opacity .35s; }
+  .band.on { opacity: .055; }
+  .mo { fill: var(--muted); font-size: 13px; transition: fill .3s; }
+  .mo.on { fill: var(--ink); font-weight: 700; }
+  .ser { transition: opacity .35s; }
+  .ser.dim { opacity: .14; }
+  .ser path { fill: none; stroke: var(--c); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .pt { fill: var(--panel); stroke: var(--c); stroke-width: 2.5; transition: r .25s; }
+  .pt.on { fill: var(--c); }
+  .val { fill: var(--c); font-size: 13px; font-weight: 700; text-anchor: middle; opacity: 0; transition: opacity .3s;
+    paint-order: stroke; stroke: var(--panel); stroke-width: 4px; font-variant-numeric: tabular-nums; }
+  .val.on { opacity: 1; }
+  .ev { transition: opacity .35s; opacity: .45; }
+  .ev.on { opacity: 1; }
+  .ev line { stroke: var(--ink); stroke-width: 1.25; stroke-dasharray: 4 4; }
+  .ev text { fill: var(--ink); font-size: 11.5px; text-anchor: middle; }
+  .ev text.d { font-weight: 700; }
+
+  .card { padding: 26px 26px 22px; display: flex; flex-direction: column; }
+  .when { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .card h3 { font-size: 25px; line-height: 1.15; letter-spacing: -.02em; margin: 6px 0 16px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .tile { background: var(--soft); border-radius: 12px; padding: 12px 14px; border-left: 4px solid var(--c, var(--muted)); }
+  .tile .v { font-size: 24px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .tile .l { font-size: 12.5px; color: var(--muted); line-height: 1.35; margin-top: 3px; }
+  .lab { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin: 0 0 3px; }
+  .card p { margin: 0 0 14px; font-size: 15.5px; }
+  .card .fine { font-size: 12.5px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 12px; margin: auto 0 0; }
+  .navb { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+  .btn { background: var(--accent); color: var(--bg); border: 0; border-radius: 999px; padding: 9px 18px; font: inherit;
+    font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn[disabled] { opacity: .25; cursor: default; }
+  .hint { font-size: 12px; color: var(--muted); }
+  kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; font: inherit; font-size: 11px; }
+  .fade { animation: fade .35s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* table */
+  section.data { margin-top: 34px; }
+  section.data h2 { font-size: 20px; margin: 0 0 4px; letter-spacing: -.01em; }
+  section.data > p { color: var(--muted); font-size: 14px; margin: 0 0 14px; max-width: 860px; }
+  .tw { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; min-width: 760px; }
+  th, td { padding: 11px 14px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; white-space: normal; }
+  thead th { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tr.tot td { color: var(--muted); }
+  tr.key td:first-child { font-weight: 600; }
+  tr.key td:first-child small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); margin-right: 8px; }
+  td.c { transition: background .3s, color .3s; }
+  td.c.on { background: color-mix(in srgb, var(--c) 17%, transparent); color: var(--ink); font-weight: 700;
+    box-shadow: inset 0 -2px 0 var(--c); }
+  .notes { font-size: 12.5px; color: var(--muted); margin-top: 14px; display: grid; gap: 6px; max-width: 980px; }
+  .notes b { color: var(--ink); }
+
+  @media (max-width: 940px) {
+    .stage { grid-template-columns: 1fr; }
+    .step .t span { display: none; }
+    header.top { flex-direction: column; align-items: flex-start; }
+  }
+  @media print { nav.rail { position: static; } .ghost, .navb { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="eyebrow">Monthly transaction counts · Jun – Nov 2026</div>
+      <h1>Where did the CEST swipes go?</h1>
+      <p class="lede">Three rows of the Summary worksheet tell the story in four moves. Step through them, and watch the same numbers light up in the chart and the table.</p>
+    </div>
+    <button class="ghost" id="theme" type="button">Dark mode</button>
+  </header>
+
+  <nav class="rail"><div class="rail-in" id="rail"></div></nav>
+
+  <div class="stage">
+    <div class="panel chart">
+      <h2>The three rows that move</h2>
+      <div class="sub">Monthly transaction count in thousands (K), rounded. Each point is a full-month total.</div>
+      <div class="legend" id="legend"></div>
+      <svg id="svg" viewBox="0 0 760 540" role="img" aria-label="Line chart of keyed CEST, CEST swipes and non-CEST swipes by month"></svg>
+    </div>
+    <div class="panel card">
+      <div id="card"></div>
+      <div class="navb">
+        <button class="btn" id="prev" type="button">← Back</button>
+        <span class="hint">or use <kbd>←</kbd> <kbd>→</kbd></span>
+        <button class="btn" id="next" type="button">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="data">
+    <h2>The full worksheet</h2>
+    <p>All nine rows and six monthly counts from the Summary worksheet, rounded to the nearest thousand (K). Highlighted cells are the ones the current stage is talking about. Highlights are presentation only, not changes to the workbook.</p>
+    <div class="panel tw"><table id="tbl"></table></div>
+    <div class="notes">
+      <div><b>Worksheet notes (rows 12-13):</b> Distinct pem where entry_scenario = SWIPE: 02. Blank or unexpected values: cest_flag: none; minc_flag: none; ev_chip_flag: none; ke_group: none.</div>
+      <div><b>Reading the labels:</b> CEST = Y means CEST on; CEST = N means non-CEST. PEM = point-of-entry mode. These worksheet categories are not presented as mutually exclusive or as a complete reconciliation to total transactions.</div>
+    </div>
+  </section>
+</div>
+
+<script>
+const MONTHS = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+const SERIES = {
+  keyed: { name: 'Keyed no chip, CEST = Y', color: '--keyed', d: [232, 224, 189, 98, 55, 85] },
+  swy:   { name: 'Swipe, CEST = Y',         color: '--swy',   d: [0, 0, 0, 0, 26, 94] },
+  swn:   { name: 'Swipe, CEST = N',         color: '--swn',   d: [37, 34, 57, 143, 141, 23] }
+};
+const ROWS = [
+  { label: 'Total transactions', cls: 'tot', d: [13037, 13083, 13281, 12590, 14079, 11387] },
+  { label: 'Total CEST transactions (cest_flag = Y)', cls: 'tot', d: [7105, 7197, 7183, 6270, 7298, 6478] },
+  { label: 'Keyed no chip, Key Entry, CEST = Y', s: 'keyed', note: 'Excel row 4 · Potential mixed population: genuine keyed + mis-coded swipes' },
+  { label: 'Keyed no chip, Key Entry, CEST = N', d: [20, 19, 18, 16, 14, 11] },
+  { label: 'Swipe, CEST = Y', s: 'swy', note: 'Excel row 6 · Swipe PEM = 02, per worksheet note' },
+  { label: 'Swipe, CEST = N', s: 'swn', note: 'Excel row 7 · Non-CEST swipe migration signal' },
+  { label: 'Keyed with chip, Key Entry, CEST = Y', d: [734, 727, 555, 9, 3, 0] },
+  { label: 'Keyed with chip, Key Entry, CEST = N', d: [57, 54, 47, 20, 6, 0] },
+  { label: 'Keyed no chip, Key Entry, MINC = Y', d: [7, 6, 5, 2, 1, 1] }
+];
+const STAGES = [
+  { nav: 'Overview', navSub: 'The whole story', when: 'Jun – Nov 2026', title: 'The swipes look like they were sitting in the keyed row all along',
+    hl: {}, ev: [],
+    tiles: [
+      { v: '0', l: 'CEST swipes recorded, Jun through Sep', c: 'swy' },
+      { v: '≈94%', l: 'of the keyed CEST drop offset by non-CEST swipes, Aug → Sep', c: 'swn' },
+      { v: '94K', l: 'CEST swipes in Nov, after the fix', c: 'swy' }
+    ],
+    obs: 'For four months the CEST swipe row is empty while the keyed no-chip CEST row is large. Two dated events then move volume between three rows.',
+    mean: 'Swipes on CEST appear to have been counted as keyed entries. Removing CEST pushed them into non-CEST swipes; the fix brought them back as CEST swipes.',
+    fine: 'Counts come from the monthly Summary worksheet. Event dates and pricing behavior come from the supplied narrative.' },
+  { nav: 'Issue active', navSub: 'Through Aug 23', when: 'Stage 1 · Through Aug 23', title: 'Issue active: no CEST swipes show up at all',
+    hl: { keyed: [0, 1, 2], swy: [0, 1, 2] }, ev: [],
+    tiles: [
+      { v: '0', l: 'CEST swipes in June, July and August', c: 'swy' },
+      { v: '232K · 224K · 189K', l: 'Keyed no-chip CEST in June, July and August', c: 'keyed' }
+    ],
+    obs: 'CEST swipe counts are zero in June, July and August. Keyed no-chip CEST counts are about 232K, 224K and 189K.',
+    mean: 'With CEST on, swipes appear to sit in the keyed PEM 01 / Key Entry population alongside genuine keyed sales, rather than in the swipe row.',
+    fine: 'August is a full-month total, including days after Aug 23; it does not isolate the pre-change period.' },
+  { nav: 'CEST removed from swipes', navSub: 'Aug 24', when: 'Stage 2 · Aug 24', title: 'CEST is removed from swipes, and the volume changes rows',
+    hl: { keyed: [2, 3], swn: [2, 3] }, ev: ['aug'],
+    tiles: [
+      { v: '−91K', l: 'Keyed CEST, Aug → Sep (189K → 98K)', c: 'keyed' },
+      { v: '+86K', l: 'Non-CEST swipes, Aug → Sep (57K → 143K)', c: 'swn' },
+      { v: '≈94%', l: 'Rise as a share of the drop' }
+    ],
+    obs: 'From August to September, keyed CEST drops by about 91K while non-CEST swipes rise by about 86K.',
+    mean: 'The near-offset supports migration from keyed CEST into non-CEST swipes after removal.',
+    fine: 'The ≈94% is a ratio of monthly changes, not a matched-transaction recovery rate. Aug 24 is the date per the supplied narrative.' },
+  { nav: 'Fix released', navSub: 'Oct 12 & Oct 23', when: 'Stage 3 · Oct 12 & Oct 23', title: 'The fix is released, and CEST swipes appear for the first time',
+    hl: { swy: [3, 4] }, ev: ['oct'],
+    tiles: [
+      { v: '26K', l: 'CEST swipes in October', c: 'swy' },
+      { v: '4 months', l: 'of zero before that (Jun – Sep)', c: 'swy' }
+    ],
+    obs: 'CEST swipes appear for the first time in the six-month table: about 26K in October, following four months of zero.',
+    mean: 'This is consistent with the team\'s account that the fix allows CEST swipes to be coded as PEM 02 and priced accordingly.',
+    fine: 'Release dates and pricing behavior come from the supplied narrative. The monthly worksheet does not distinguish the two releases or show individual pricing records.' },
+  { nav: 'Swipes return to CEST', navSub: 'November', when: 'Stage 4 · November', title: 'Swipe volume is back on CEST, in its own row',
+    hl: { keyed: [1, 5], swy: [5], swn: [4, 5] }, ev: [],
+    tiles: [
+      { v: '94K', l: 'CEST swipes in November', c: 'swy' },
+      { v: '23K', l: 'Non-CEST swipes, down from 141K in Oct', c: 'swn' },
+      { v: '85K', l: 'Keyed CEST, versus 224K in July', c: 'keyed' }
+    ],
+    obs: 'CEST swipes reach about 94K. Non-CEST swipes fall from about 141K in October to 23K. Keyed CEST is about 85K, versus 224K in July.',
+    mean: 'Swipes now appear in their own CEST row, while keyed CEST stays low. This supports the earlier mixed-population explanation.',
+    fine: 'July → November keyed CEST decline: about 139K. November\'s 94K CEST swipes are not a one-for-one reconciliation of that decline; monthly volume and mix also differ.' }
+];
+
+const NS = 'http://www.w3.org/2000/svg';
+const fmt = n => n ? n.toLocaleString('en-US') + 'K' : '0';   // data is stored in thousands
+const el = (tag, attrs = {}, text) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+};
+
+/* ---------- chart ---------- */
+const svg = document.getElementById('svg');
+const G = { l: 52, r: 14, t: 58, b: 34, w: 760, h: 540, max: 250 };
+const bw = (G.w - G.l - G.r) / 6;
+const X = i => G.l + bw * (i + .5);
+const Y = v => G.t + (G.h - G.t - G.b) * (1 - v / G.max);
+
+MONTHS.forEach((m, i) => {
+  svg.append(el('rect', { class: 'band', 'data-i': i, x: G.l + bw * i + 3, y: G.t, width: bw - 6, height: G.h - G.t - G.b, rx: 8 }));
+  svg.append(el('text', { class: 'mo', 'data-i': i, x: X(i), y: G.h - 10, 'text-anchor': 'middle' }, m));
+});
+for (let v = 0; v <= G.max; v += 50) {
+  svg.append(el('line', { class: 'grid', x1: G.l, x2: G.w - G.r, y1: Y(v), y2: Y(v) }));
+  svg.append(el('text', { class: 'axis', x: G.l - 8, y: Y(v) + 4, 'text-anchor': 'end' }, v ? v + 'K' : '0'));
+}
+const EVENTS = {
+  aug: { xs: [G.l + bw * (2 + 23.5 / 31)], d: 'Aug 24', t: 'CEST removed from swipes' },
+  oct: { xs: [G.l + bw * (4 + 11.5 / 31), G.l + bw * (4 + 22.5 / 31)], d: 'Oct 12 & Oct 23', t: 'Fix releases' }
+};
+for (const k in EVENTS) {
+  const e = EVENTS[k], g = el('g', { class: 'ev', 'data-e': k });
+  const cx = e.xs.reduce((a, b) => a + b) / e.xs.length;
+  e.xs.forEach(x => g.append(el('line', { x1: x, x2: x, y1: G.t - 8, y2: G.h - G.b })));
+  g.append(el('text', { class: 'd', x: cx, y: G.t - 30 }, e.d));
+  g.append(el('text', { x: cx, y: G.t - 15 }, e.t));
+  svg.append(g);
+}
+for (const k in SERIES) {
+  const s = SERIES[k], g = el('g', { class: 'ser', 'data-s': k, style: `--c: var(${s.color})` });
+  g.append(el('path', { d: s.d.map((v, i) => (i ? 'L' : 'M') + X(i) + ' ' + Y(v)).join(' ') }));
+  s.d.forEach((v, i) => {
+    g.append(el('circle', { class: 'pt', 'data-i': i, cx: X(i), cy: Y(v), r: 4 }));
+    g.append(el('text', { class: 'val', 'data-i': i, x: X(i), y: Y(v) - 12 }, fmt(v)));
+  });
+  svg.append(g);
+}
+document.getElementById('legend').innerHTML = Object.entries(SERIES).map(([k, s]) =>
+  `<span data-s="${k}" style="--c: var(${s.color})"><i></i>${s.name}</span>`).join('');
+
+/* ---------- table ---------- */
+document.getElementById('tbl').innerHTML =
+  '<thead><tr><th>Worksheet row / transaction population</th>' + MONTHS.map(m => `<th>${m} 2026</th>`).join('') + '</tr></thead><tbody>' +
+  ROWS.map(r => {
+    const d = r.s ? SERIES[r.s].d : r.d;
+    const style = r.s ? ` style="--c: var(${SERIES[r.s].color})"` : '';
+    const first = r.s ? `<span class="dot"></span>${r.label}<small>${r.note}</small>` : r.label;
+    return `<tr class="${r.s ? 'key' : r.cls || ''}"${style}><td>${first}</td>` +
+      d.map((v, i) => `<td${r.s ? ` class="c" data-s="${r.s}" data-i="${i}"` : ''}>${fmt(v)}</td>`).join('') + '</tr>';
+  }).join('') + '</tbody>';
+
+/* ---------- stage switching ---------- */
+const rail = document.getElementById('rail');
+rail.innerHTML = STAGES.map((s, i) =>
+  `<button class="step" type="button" data-i="${i}"><span class="n">${i || '★'}</span><span class="t"><b>${s.navSub}</b><span>${s.nav}</span></span></button>`).join('');
+rail.addEventListener('click', e => { const b = e.target.closest('.step'); if (b) go(+b.dataset.i); });
+
+let cur = 0;
+function go(n) {
+  cur = Math.max(0, Math.min(STAGES.length - 1, n));
+  const st = STAGES[cur], hl = st.hl, any = Object.keys(hl).length > 0;
+  const months = new Set(Object.values(hl).flat());
+
+  rail.querySelectorAll('.step').forEach((b, i) => b.classList.toggle('on', i === cur));
+  svg.querySelectorAll('.band, .mo').forEach(b => b.classList.toggle('on', months.has(+b.dataset.i)));
+  svg.querySelectorAll('.ev').forEach(g => g.classList.toggle('on', st.ev.includes(g.dataset.e)));
+  document.querySelectorAll('#legend span').forEach(s => s.classList.toggle('dim', any && !hl[s.dataset.s]));
+
+  svg.querySelectorAll('.ser').forEach(g => {
+    const k = g.dataset.s, on = hl[k] || [];
+    g.classList.toggle('dim', any && !hl[k]);
+    g.querySelectorAll('.pt').forEach(p => {
+      const a = on.includes(+p.dataset.i);
+      p.classList.toggle('on', a); p.setAttribute('r', a ? 6.5 : 4);
+    });
+    g.querySelectorAll('.val').forEach(t => {
+      const i = +t.dataset.i, a = on.includes(i);
+      t.classList.toggle('on', a);
+      if (!a) return;
+      // the highest highlighted value in a month sits above its point, the rest below
+      const v = SERIES[k].d[i];
+      const top = Object.keys(hl).every(o => o === k || !hl[o].includes(i) || SERIES[o].d[i] < v);
+      t.setAttribute('y', Y(v) + (top ? -13 : 23));
+    });
+  });
+  document.querySelectorAll('#tbl td.c').forEach(td =>
+    td.classList.toggle('on', (hl[td.dataset.s] || []).includes(+td.dataset.i)));
+
+  const card = document.getElementById('card');
+  card.innerHTML =
+    `<div class="when">${st.when}</div><h3>${st.title}</h3>` +
+    `<div class="tiles">${st.tiles.map(t => `<div class="tile"${t.c ? ` style="--c: var(${SERIES[t.c].color})"` : ''}><div class="v">${t.v}</div><div class="l">${t.l}</div></div>`).join('')}</div>` +
+    `<div class="lab">What the data shows</div><p>${st.obs}</p>` +
+    `<div class="lab">What it suggests</div><p>${st.mean}</p>` +
+    `<p class="fine">${st.fine}</p>`;
+  card.classList.remove('fade'); void card.offsetWidth; card.classList.add('fade');
+  document.getElementById('prev').disabled = cur === 0;
+  document.getElementById('next').disabled = cur === STAGES.length - 1;
+}
+document.getElementById('prev').onclick = () => go(cur - 1);
+document.getElementById('next').onclick = () => go(cur + 1);
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(cur + 1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+});
+
+/* ---------- theme ---------- */
+const root = document.documentElement, tb = document.getElementById('theme');
+const setTheme = t => { root.dataset.theme = t; tb.textContent = t === 'dark' ? 'Light mode' : 'Dark mode'; };
+setTheme(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+tb.onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+
+go(+location.hash.slice(1) || 0);
+</script>
+</body>
+</html>
