@@ -1,0 +1,1105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visa IRF Composite Code</title>
+<style>
+/* ══════════════════════════════════════════════════════════════════════
+   VISA IRF COMPOSITE CODE · walkthrough deck
+   Opens in the Drawing sheet theme; Aurora and others via the Theme button. Single file, no external
+   assets. 1920×1080 stage scaled to the window. ← → to page and step.
+   Content source: solution_intent.md, deliverable.md, context_definition.md,
+   and Product Owner direction of 15 Dec 2026: keep the mnemonic (v2).
+   Previous approach (fee string, BK110) is kept in visa-composite_v1.html
+   ══════════════════════════════════════════════════════════════════════ */
+:root{
+  --bg0:#0A0919;--ink:#F4F2FF;--ink2:#CFCBEA;--muted:#9C98C2;--dim:#6E6A94;
+  --w:255,255,255;--line:rgba(var(--w),.14);--line2:rgba(var(--w),.08);--card:rgba(var(--w),.055);--solid:#12112A;
+  --v:#9D8CFF;--t:#3FE0D0;--p:#FF7AC6;--a:#FFC857;--r:#FF6B6B;
+  --sans:"Avenir Next","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:"SF Mono",ui-monospace,"Cascadia Mono",Consolas,"Liberation Mono",monospace;
+  --out:cubic-bezier(.2,.7,.2,1);
+  --display:var(--sans);--emstyle:normal;--node:rgba(14,13,34,.92);--nodex:rgba(40,14,34,.92);
+  --grad:linear-gradient(90deg,#9D8CFF,#3FE0D0 55%,#FF7AC6);
+  --cardsh:0 20px 50px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.08);
+  --bgimg:radial-gradient(760px 540px at 10% 4%,rgba(157,140,255,.34),transparent 70%),radial-gradient(820px 600px at 92% 24%,rgba(63,224,208,.2),transparent 70%),radial-gradient(900px 560px at 56% 112%,rgba(255,122,198,.2),transparent 70%),#0A0919;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#05050D;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;
+  background:var(--bgimg)}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(var(--w),.022) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(var(--w),.022) 1px,transparent 1px) 0 0/48px 48px}
+
+/* chrome */
+.top{position:absolute;left:96px;right:96px;top:38px;display:flex;justify-content:space-between;z-index:6;font-family:var(--mono);font-size:12.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.top b{color:var(--ink);font-weight:500}.top i{display:inline-block;width:9px;height:9px;background:var(--t);margin-right:12px;box-shadow:0 0 12px var(--t)}
+.nav{position:absolute;left:96px;right:96px;bottom:30px;height:46px;display:flex;align-items:center;gap:22px;z-index:6;font-family:var(--mono);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.nav .pg b{color:var(--ink);font-size:20px;font-weight:600;letter-spacing:0}
+.nav .lb{color:var(--ink2);letter-spacing:.1em}
+.nav .dots{margin-left:auto;display:flex;gap:6px}
+.nav .dots button{width:26px;height:26px;display:grid;place-items:center}
+.nav .dots button::after{content:"";width:16px;height:3px;background:rgba(var(--w),.22);transition:all .3s var(--out)}
+.nav .dots button.on::after{background:var(--t);height:5px;box-shadow:0 0 10px var(--t)}
+.btn{padding:11px 18px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);transition:all .2s}
+.btn:hover{border-color:var(--t);color:var(--ink)}.btn:disabled{opacity:.3;pointer-events:none}
+.btn.on{background:var(--ink);color:var(--bg0);border-color:var(--ink)}
+
+/* slides */
+section{position:absolute;inset:0;padding:100px 96px 100px;opacity:0;visibility:hidden;transition:opacity .4s var(--out),visibility 0s .4s}
+section.active{opacity:1;visibility:visible;transition:opacity .4s var(--out)}
+.a{opacity:0}section.active .a{animation:rise .8s var(--out) both;animation-delay:calc(var(--d,0)*1ms)}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.kick{font-family:var(--mono);font-size:13.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--t)}
+h1,h2{font-family:var(--display);font-weight:700;letter-spacing:-.035em;line-height:1.06}
+h1{font-size:132px}h2{font-size:52px;margin-top:14px;max-width:1560px}
+h1 em,h2 em{font-style:var(--emstyle);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:24px;line-height:1.45;color:var(--ink2);max-width:1100px;margin-top:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(16px);box-shadow:var(--cardsh)}
+.lab{font-family:var(--mono);font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.pend{color:var(--a)}
+code,.m{font-family:var(--mono)}
+
+/* glossary terms */
+.t{border-bottom:1.5px dotted var(--t);cursor:help;white-space:nowrap}
+.t:hover{color:var(--t)}
+#def{position:absolute;width:480px;padding:20px 22px;background:var(--solid);border:1px solid var(--t);border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 0 4px color-mix(in srgb,var(--t) 12%,transparent);z-index:40;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .2s,transform .2s}
+#def.open{opacity:1;transform:none;pointer-events:auto}
+#def .lab{color:var(--t)}#def h5{font-size:22px;font-weight:700;letter-spacing:-.015em;margin:6px 0 8px}
+#def p{font-size:16.5px;line-height:1.5;color:var(--ink2)}#def .src{margin-top:10px;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--dim)}
+
+/* 01 cover */
+.cover{padding-top:230px}
+.cover .lede{font-size:28px;max-width:1040px}
+.cover .meta{position:absolute;left:96px;bottom:150px;display:flex;gap:16px}
+.cover .meta div{padding:16px 22px;min-width:230px}
+.cover .meta b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;margin-top:6px}
+.cover .code{position:absolute;right:96px;top:250px;width:560px;padding:30px 32px}
+.cover .code .row{display:flex;gap:8px;margin-top:18px}
+.cover .code .row span{flex:var(--f);padding:14px 0;text-align:center;font-family:var(--mono);font-size:22px;font-weight:600;border:1px solid var(--c);border-radius:6px;color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent)}
+.cover .code p{font-size:17px;line-height:1.5;color:var(--muted);margin-top:18px}
+
+/* 02 problem */
+.p2{display:grid;grid-template-columns:640px 1fr;gap:44px;margin-top:40px}
+.p2 .story>div{padding:0 0 22px 22px;border-left:2px solid var(--line);position:relative}
+.p2 .story>div::before{content:"";position:absolute;left:-6px;top:4px;width:10px;height:10px;background:var(--c,var(--v));box-shadow:0 0 12px var(--c,var(--v))}
+.p2 .story p{font-size:18.5px;line-height:1.45;color:var(--ink2);margin-top:6px}
+.p2 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-content:start}
+.p2 .tiles .card{padding:20px 22px;height:168px}
+.p2 .tiles .n{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--r)}
+.p2 .tiles h4{font-size:24px;font-weight:700;letter-spacing:-.02em;margin-top:8px}
+.p2 .tiles p{font-size:16px;line-height:1.4;color:var(--muted);margin-top:8px}
+.strip{display:flex;gap:0;margin-top:26px;border:1px solid color-mix(in srgb,var(--a) 35%,transparent);border-radius:12px;background:color-mix(in srgb,var(--a) 5%,transparent)}
+.strip>div{flex:1;padding:16px 22px;border-right:1px solid color-mix(in srgb,var(--a) 20%,transparent);font-size:17px;line-height:1.4;color:var(--ink2)}
+.strip>div:last-child{border:0}.strip .lab{color:var(--a);display:block;margin-bottom:5px}
+
+/* 03 before / after */
+.ba{margin-top:40px;display:grid;grid-template-columns:150px repeat(6,1fr);gap:12px;align-items:stretch}
+.ba .hd{font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);padding:0 4px 6px}
+.ba .rl{display:flex;flex-direction:column;justify-content:center;font-size:22px;font-weight:700;letter-spacing:-.02em}
+.ba .rl small{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:400;color:var(--c);margin-bottom:6px}
+.ba .cell{padding:18px 18px;border-radius:10px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 7%,transparent);min-height:176px}
+.ba .cell b{display:block;font-size:19px;font-weight:700;letter-spacing:-.015em;line-height:1.2}
+.ba .cell p{font-size:15.5px;line-height:1.4;color:var(--ink2);margin-top:8px}
+.ba .mid{grid-column:1/-1;text-align:center;font-family:var(--mono);font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);padding:4px 0}
+.note{margin-top:26px;padding:18px 24px;font-size:19px;line-height:1.45;color:var(--ink2)}
+.note b{color:var(--ink)}
+
+/* 04 outcomes */
+.oc{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:40px}
+.oc .card{padding:26px 26px;height:268px}
+.oc .n{font-size:54px;font-weight:700;letter-spacing:-.04em;line-height:1;color:var(--t)}
+.oc h4{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-top:14px}
+.oc p{font-size:16.5px;line-height:1.42;color:var(--muted);margin-top:10px}
+.dp{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.dp div{padding:14px 18px;border:1px solid var(--line2);border-radius:10px;font-size:16px;line-height:1.4;color:var(--muted)}
+.dp b{color:var(--ink);font-weight:650}.dp i{font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--v);margin-right:8px}
+
+/* 05 composite code */
+.cc .strip5{position:absolute;left:96px;top:292px;display:flex;gap:14px}
+.seg{width:calc(var(--n)*50px);height:156px;padding:12px 14px;border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);border-radius:8px;background:color-mix(in srgb,var(--c) 8%,transparent);cursor:pointer;transition:all .35s var(--out);position:relative}
+.seg small{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--c)}
+.seg b{display:block;font-family:var(--mono);font-size:40px;font-weight:600;letter-spacing:.06em;margin-top:14px;white-space:nowrap}
+.seg i{position:absolute;left:14px;bottom:10px;font-style:normal;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--muted);white-space:nowrap}
+.seg.lit{transform:translateY(-10px);border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:0 0 44px color-mix(in srgb,var(--c) 35%,transparent)}
+.cc.run .seg:not(.lit){opacity:.45}
+.cc .len{position:absolute;right:96px;top:292px;width:340px;height:156px;padding:16px 20px}
+.cc .len b{display:block;font-size:34px;font-weight:700;letter-spacing:-.03em;margin-top:4px}
+.cc .len p{font-size:14.5px;line-height:1.4;color:var(--muted);margin-top:6px}
+.cc .reads{position:absolute;left:96px;top:470px;right:96px;font-size:20px;color:var(--ink2)}
+.cc .reads b{color:var(--t)}
+.cc .det{position:absolute;left:96px;top:530px;width:1060px;height:350px;padding:28px 32px}
+.cc .det h3{font-size:36px;font-weight:700;letter-spacing:-.025em;margin-top:8px}
+.cc .det p{font-size:20px;line-height:1.5;color:var(--ink2);margin-top:12px;max-width:940px}
+.cc .det .chips{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:7px 12px;border:1px solid var(--c,var(--line));border-radius:6px;color:var(--c,var(--ink2))}
+.cc .rates{position:absolute;right:96px;top:530px;width:620px;height:350px;padding:22px 26px}
+.cc .rates .hd{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.cc .rates .hd .lab{margin-right:auto}
+.cc .rates .btn{padding:7px 12px}
+.cc .rates table{width:100%;border-collapse:collapse;font-size:17px}
+.cc .rates td{padding:8px 0;border-top:1px solid var(--line2)}
+.cc .rates td:last-child{text-align:right;font-family:var(--mono);color:var(--t)}
+.cc .rates td:first-child{font-family:var(--mono);color:var(--v);width:86px}
+
+/* translate page + release check */
+.tr .pick{display:flex;gap:8px;align-items:center;margin-top:24px}
+.tr .pick .lab{margin:0 4px 0 0}.tr .pick .sp{width:22px}.tr .pick .btn{padding:9px 13px;font-size:11.5px;letter-spacing:.08em}
+.tr .cols,.rl{display:grid;grid-template-columns:repeat(3,1fr);gap:46px;margin-top:22px}
+.rl{grid-template-columns:1fr 1.12fr 1fr;margin-top:34px}
+.tr .cols .card,.rl .card{padding:24px 26px;height:500px;position:relative}
+.rl .card{height:500px}
+.tr .cols .card:not(:last-child)::after,.rl .card:not(:last-child)::after{content:"→";position:absolute;right:-35px;top:45%;font-size:26px;color:var(--t)}
+.tr h4,.rl h4{font-size:23px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin:8px 0 14px}
+.sm{font-size:14.5px;line-height:1.42;color:var(--muted);margin-top:10px}
+.fs{display:flex;gap:4px;margin:4px 0 2px}
+.fs span{flex:var(--f);padding:10px 0;text-align:center;font-family:var(--mono);font-size:17px;font-weight:600;border:1px solid var(--c);border-radius:5px;color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);white-space:pre}
+.tr table{width:100%;border-collapse:collapse;font-size:16px;margin-top:6px}
+.tr td{padding:7px 0;border-top:1px solid var(--line2);color:var(--ink2)}
+.tr td:first-child{font-family:var(--mono);font-size:14px;color:var(--v);white-space:pre}
+.tr td:last-child{text-align:right;font-family:var(--mono)}
+.tr tr.tot td{color:var(--t);font-weight:700;font-size:19px;border-top:1.5px solid var(--t)}
+.tr .idc{display:block;margin-top:12px;padding:12px 14px;border:1.5px solid var(--t);border-radius:8px;background:color-mix(in srgb,var(--t) 8%,transparent);font-family:var(--mono);font-size:19px;font-weight:600;color:var(--t);text-align:center}
+.tr .rpt{margin-top:14px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tr .rpt div{display:grid;grid-template-columns:1.9fr .8fr .7fr .9fr;gap:8px;padding:8px 12px;font-family:var(--mono);font-size:12px;color:var(--ink)}
+.tr .rpt div:first-child{background:rgba(var(--w),.06);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tr .was{margin-top:12px;padding:10px 12px;border:1px dashed color-mix(in srgb,var(--a) 50%,transparent);border-radius:8px;font-size:14.5px;color:var(--muted)}.tr .was b{color:var(--a);font-weight:600}
+.tr .rc{margin-top:18px;display:grid;grid-template-columns:250px 1fr 1fr 1fr;border-color:color-mix(in srgb,var(--p) 50%,transparent);background:color-mix(in srgb,var(--p) 5%,transparent)}
+.tr .rc>div{padding:16px 22px;border-left:1px solid color-mix(in srgb,var(--p) 22%,transparent);font-size:16px;line-height:1.42;color:var(--ink2)}
+.tr .rc>div:first-child{border:0}.tr .rc .lab{display:block;color:var(--p);margin-bottom:5px}
+.tr .rc b{font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.rl2{grid-template-columns:430px 1fr 1fr}.rl2 .card{height:520px}
+.mt{margin:10px 0 4px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mt>div{display:grid;grid-template-columns:1.9fr .7fr .7fr 1fr;gap:8px;padding:7px 12px;font-family:var(--mono);font-size:12px;color:var(--ink);border-top:1px solid var(--line2);align-items:center}
+.mt>div:first-child{border:0;background:rgba(var(--w),.06);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.mt i{font-style:normal;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--c,var(--dim));text-align:right}
+.rl2 .outc{margin-top:8px;padding:10px 13px;font-size:14.5px}
+.lay{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;font-size:16.5px}
+.lay small{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.lay.base{border-color:var(--v);background:color-mix(in srgb,var(--v) 10%,transparent)}.lay.base small{color:var(--v)}
+.rl .dn{text-align:center;color:var(--t);font-size:20px;margin:6px 0}
+.rl .tbl{padding:14px 16px;border:1.5px solid var(--t);border-radius:8px;background:color-mix(in srgb,var(--t) 8%,transparent)}
+.rl .tbl b{display:block;font-size:20px;font-weight:700;letter-spacing:-.015em;color:var(--t)}.rl .tbl small{display:block;font-size:13.5px;color:var(--ink2);margin-top:4px;line-height:1.4}
+.el{display:grid;grid-template-columns:128px 1fr;align-items:center;padding:8px 0;border-top:1px solid var(--line2)}
+.el i{font-style:normal;font-size:14.5px;color:var(--muted)}
+.el span{display:inline-block;font-family:var(--mono);font-size:12px;padding:3px 8px;border:1px solid var(--line);border-radius:4px;margin-right:5px;color:var(--ink2)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vs div{padding:12px 14px;border:1px solid var(--line);border-radius:8px}.vs b{display:block;font-size:18px;font-weight:700;margin-top:5px}
+.outc{margin-top:10px;padding:12px 14px;border:1px solid var(--c);border-radius:8px;font-size:15.5px;line-height:1.42;color:var(--ink2);background:color-mix(in srgb,var(--c) 6%,transparent)}.outc b{color:var(--c)}
+
+/* open question · reclass ownership */
+.rq-ex{display:grid;grid-template-columns:1fr 40px 1fr 40px 1fr 40px 1fr;align-items:center;margin-top:22px}
+.rq-ex .card{padding:14px 20px;height:112px;border-top:3px solid var(--c)}
+.rq-ex .lab{color:var(--c);font-size:11px}
+.rq-ex b{display:block;font-size:28px;font-weight:700;letter-spacing:-.03em;margin-top:4px}
+.rq-ex p{font-size:15px;line-height:1.3;color:var(--ink2);margin-top:2px}
+.rq-ex .ar{text-align:center;font-size:26px;color:var(--dim)}
+.rq-ex .gap{border-style:dashed;border-color:var(--a);box-shadow:0 0 30px color-mix(in srgb,var(--a) 22%,transparent)}
+.rq{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:18px}
+.rq>.card{padding:22px 26px;height:380px;border-top:3px solid var(--c);position:relative}
+.rq .id{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--c)}
+.rq .id i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border:1.5px solid var(--c);border-radius:6px;font-size:16px;font-weight:700;letter-spacing:0}
+.rq .id span{margin-left:auto;padding:5px 9px;border:1px solid var(--c);border-radius:5px;font-size:10.5px;letter-spacing:.14em;background:color-mix(in srgb,var(--c) 10%,transparent)}
+.rq h4{font-size:28px;font-weight:700;letter-spacing:-.025em;margin-top:10px}
+.rq .hand{display:grid;grid-template-columns:1fr 26px 1fr 26px 1fr;align-items:stretch;margin-top:14px}
+.rq .hand div{padding:10px 13px;border:1px solid var(--line);border-radius:8px;background:var(--node);font-size:15.5px;line-height:1.34;color:var(--ink2)}
+.rq .hand div.x{border-style:dashed;border-color:color-mix(in srgb,var(--c) 60%,transparent)}
+.rq .hand .lab{display:block;font-size:10.5px;margin-bottom:4px}.rq .hand .x .lab{color:var(--c)}
+.rq .hand div.does{border-color:var(--c);background:color-mix(in srgb,var(--c) 9%,transparent)}
+.rq .hand em{font-style:normal;align-self:center;text-align:center;color:var(--dim);font-size:20px}
+.rq .pc{display:grid;grid-template-columns:1fr 1fr;gap:6px 26px;margin-top:16px;font-size:16.5px;line-height:1.36;color:var(--ink2)}
+.rq .pc div{padding-left:22px;position:relative}
+.rq .pc div::before{position:absolute;left:0;top:0;font-family:var(--mono);font-weight:700}
+.rq .pc .y::before{content:"+";color:var(--t)}.rq .pc .n::before{content:"–";color:var(--r)}
+.rq-st>div{padding:14px 22px;font-size:16.5px}
+
+/* 06 flow */
+.fl{padding-top:92px}
+.fl h2{font-size:42px;margin-top:10px}
+.fl .ctl{position:absolute;left:96px;right:96px;top:196px;display:flex;align-items:center;gap:8px}
+.fl .ctl .lab{margin:0 6px 0 0}.fl .ctl .sp{width:26px}.fl .ctl .fill{flex:1}
+.fl .ctl .btn{padding:9px 13px;font-size:11.5px;letter-spacing:.1em}
+#fmap{position:absolute;left:96px;top:262px;width:1728px;height:560px}
+#fmap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.fe{fill:none;stroke:rgba(var(--w),.2);stroke-width:1.8;transition:stroke .4s,opacity .4s}
+.fe.feed{stroke-dasharray:2 6;stroke-width:1.5}
+.fh{fill:rgba(var(--w),.28);transition:fill .4s}
+.fe.on{stroke:var(--c);stroke-width:2.4;stroke-dasharray:9 6;animation:march 1s linear infinite;filter:drop-shadow(0 0 5px var(--c))}
+.fe.feed.on{stroke-dasharray:3 6;stroke-width:2}
+.fh.on{fill:var(--c)}
+@keyframes march{to{stroke-dashoffset:-15}}
+.fl-t{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;fill:var(--dim);text-anchor:middle;transition:fill .4s;stroke:var(--bg0);stroke-width:7px;paint-order:stroke;stroke-linejoin:round}
+.fl-t.on{fill:var(--c)}
+.pk circle{fill:var(--c);filter:drop-shadow(0 0 10px var(--c))}
+.pk text{font-family:var(--mono);font-size:11px;letter-spacing:.08em;fill:var(--c)}
+.fn{position:absolute;padding:9px 12px;background:var(--node);border:1px solid rgba(var(--w),.2);border-left:3px solid var(--c);border-radius:6px;cursor:pointer;transition:opacity .4s,box-shadow .4s,border-color .4s,transform .4s var(--out)}
+.fn b{display:block;font-size:15.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.fn span{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;color:var(--muted);margin-top:3px;line-height:1.35;white-space:nowrap}
+.fn.ext{border:1px solid var(--p);border-radius:22px;text-align:center;background:var(--nodex)}
+.fn.dec{border:1px dashed var(--t);text-align:center}
+.fn:hover{border-color:var(--c)}
+.fn.lit{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 34px color-mix(in srgb,var(--c) 45%,transparent);transform:scale(1.04);z-index:2}
+#fmap.run .fn:not(.lit):not(.done){opacity:.32}
+#fmap.run .fn.done{opacity:.8}
+#fmap.all .fn.done{opacity:1;border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 24px color-mix(in srgb,var(--c) 32%,transparent)}
+.tog i{display:inline-block;width:28px;height:14px;border-radius:7px;background:rgba(var(--w),.22);margin-right:9px;position:relative;vertical-align:-2px;transition:background .2s}
+.tog i::after{content:"";position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#fff;transition:left .2s}
+.tog.on i{background:var(--t)}.tog.on i::after{left:16px;background:var(--bg0)}
+.fn.iae{padding:12px 16px;border-left:3px solid var(--v)}
+.fn.iae .cks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:9px}
+.ck{padding:7px 9px;border:1px solid var(--line);border-radius:5px;font-family:var(--mono);font-size:10.5px;letter-spacing:.03em;color:var(--muted);transition:all .4s}
+.ck b{display:inline;font-family:var(--mono);font-size:10.5px;color:var(--ink2);margin-right:5px}
+.ck.ok{border-color:var(--t);color:var(--t);background:color-mix(in srgb,var(--t) 8%,transparent)}.ck.fail{border-color:var(--r);color:var(--r);background:color-mix(in srgb,var(--r) 10%,transparent)}.ck.na{opacity:.45}
+.fl .cap{position:absolute;left:96px;right:96px;top:838px;height:118px;display:grid;grid-template-columns:118px 1fr 520px;padding:0}
+.fl .cap>div{padding:16px 22px}
+.fl .cap .no{font-size:52px;font-weight:700;letter-spacing:-.04em;line-height:1;color:var(--t)}
+.fl .cap .no small{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted);font-weight:400;margin-top:6px}
+.fl .cap h4{font-size:21px;font-weight:700;letter-spacing:-.015em}
+.fl .cap p{font-size:16px;line-height:1.42;color:var(--ink2);margin-top:5px}
+.fl .cap .pay{border-left:1px solid var(--line)}
+.fl .cap .pay code{display:block;font-size:14.5px;line-height:1.5;color:var(--t);margin-top:6px;word-break:break-word}
+
+/* 07 assurance */
+.as{display:grid;grid-template-columns:1040px 1fr;gap:28px;margin-top:36px}
+.as .chk{display:grid;grid-template-columns:76px 1fr 250px;align-items:center;padding:16px 22px;margin-bottom:12px;height:112px}
+.as .chk .n{font-size:50px;font-weight:700;letter-spacing:-.04em;color:var(--t)}
+.as .chk h4{font-size:22px;font-weight:700;letter-spacing:-.015em}
+.as .chk p{font-size:15.5px;line-height:1.4;color:var(--muted);margin-top:4px}
+.as .chk .to{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;padding:10px 12px;border:1px solid var(--c);border-radius:6px;color:var(--c);text-align:center;line-height:1.5}
+.as .side{padding:24px 26px}
+.as .side li{list-style:none;padding:12px 0;border-top:1px solid var(--line2);font-size:16.5px;line-height:1.42;color:var(--muted)}
+.as .side li:first-of-type{border:0}.as .side li b{display:block;color:var(--ink);font-size:18px;font-weight:650;margin-bottom:2px}
+
+/* assurance: four numbers, four comparisons */
+.as2{position:relative;height:536px;margin-top:10px}
+.as2 svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.as2 svg path{fill:none;stroke:rgba(var(--w),.3);stroke-width:1.6;stroke-dasharray:4 5}
+.vc{position:absolute;top:72px;width:360px;height:132px;padding:14px 20px;border-left:3px solid var(--c);transition:opacity .3s,box-shadow .3s}
+.vc .own{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--c)}
+.vc b{display:block;font-size:28px;font-weight:700;letter-spacing:-.025em;margin-top:2px}
+.vc>span:last-child{display:block;font-size:14.5px;line-height:1.35;color:var(--muted);margin-top:3px}
+.bd{position:absolute;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:19px;font-weight:700;background:var(--solid);border:1.5px solid var(--t);color:var(--t);transition:all .3s}
+.qc{position:absolute;top:236px;width:414px;height:296px;padding:20px 22px;cursor:pointer;transition:opacity .3s,border-color .3s,box-shadow .3s}
+.qc h4{font-size:21px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.qc h4 i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:16px;border:1.5px solid var(--t);color:var(--t);flex:none}
+.qc .q{font-size:18px;line-height:1.35;color:var(--ink);margin:12px 0 14px}
+.qc p{font-size:15.5px;line-height:1.42;color:var(--muted);margin-top:4px}
+.qc .who{position:absolute;left:22px;bottom:18px;font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;padding:7px 12px;border:1px solid var(--c);border-radius:6px;color:var(--c)}
+.as2.hov .vc:not(.hl),.as2.hov .qc:not(.hl){opacity:.3}
+.as2 .vc.hl{box-shadow:0 0 0 1px var(--c),0 0 36px color-mix(in srgb,var(--c) 35%,transparent)}
+.as2 .qc.hl{border-color:var(--t)}.as2 .bd.hl{background:var(--t);color:var(--bg0);box-shadow:0 0 22px var(--t)}
+
+/* 08 deliverables */
+#dmap{position:absolute;left:96px;top:280px;width:1728px;height:600px}
+#dmap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#dmap .fe{stroke:rgba(var(--w),.3)}#dmap .fh{fill:rgba(var(--w),.4)}#dmap .fl-t{fill:var(--muted)}
+.dl{position:absolute;padding:20px 24px;cursor:pointer;transition:all .3s var(--out);border-left:3px solid var(--c)}
+.dl:hover{transform:translateY(-4px);border-color:var(--c);box-shadow:0 0 40px color-mix(in srgb,var(--c) 30%,transparent)}
+.dl .id{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--c);display:flex;justify-content:space-between}
+.dl h4{font-size:23px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-top:8px}
+.dl p{font-size:15.5px;line-height:1.4;color:var(--muted);margin-top:8px}
+.dl .ft{position:absolute;left:24px;right:24px;bottom:16px;display:flex;gap:8px;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.dl .ft span:last-child{margin-left:auto;color:var(--t)}
+#modal{position:absolute;inset:0;background:rgba(5,5,13,.72);backdrop-filter:blur(8px);z-index:30;opacity:0;pointer-events:none;transition:opacity .25s}
+#modal.open{opacity:1;pointer-events:auto}
+#modal .box{position:absolute;left:200px;right:200px;top:90px;bottom:90px;background:var(--solid);border:1px solid var(--line);border-radius:16px;padding:36px 44px;overflow-y:auto;box-shadow:0 40px 120px rgba(0,0,0,.7)}
+#modal .x{position:absolute;right:22px;top:20px}
+#modal h3{font-size:36px;font-weight:700;letter-spacing:-.025em;margin-top:8px}
+#modal .val{font-size:19px;line-height:1.5;color:var(--ink2);margin-top:10px;max-width:1300px}
+#modal .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+#modal h5{font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--t);margin:26px 0 8px;font-weight:500}
+#modal table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.4}
+#modal td{padding:9px 10px 9px 0;border-top:1px solid var(--line2);vertical-align:top;color:var(--ink2)}
+#modal td:first-child{font-family:var(--mono);font-size:13px;color:var(--v);width:92px;white-space:nowrap}
+#modal td.pr{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;width:76px;color:var(--muted)}
+#modal td.pr.must{color:var(--t)}
+#modal td.stg{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);width:120px}
+
+/* 09 KPIs */
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px}
+.kp .card{padding:22px 26px;height:356px;position:relative}
+.kp .id{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--t)}
+.kp h4{font-size:25px;font-weight:700;letter-spacing:-.025em;margin-top:6px}
+.kp p{font-size:15.5px;line-height:1.42;color:var(--ink2);margin-top:8px}
+.kp .bt{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:absolute;left:26px;right:26px;bottom:52px}
+.kp .bt div{padding:10px 14px;border:1px solid var(--line2);border-radius:8px;height:104px}
+.kp .bt b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;margin-top:4px;line-height:1.1}
+.kp .bt small{display:block;font-size:12.5px;line-height:1.3;color:var(--muted);margin-top:3px}
+.kp .by{position:absolute;left:26px;right:26px;bottom:18px;font-size:14.5px;color:var(--muted)}
+.mm{display:grid;grid-template-columns:400px 1fr 1fr;gap:40px;margin:12px 0 10px}
+.mm .card{padding:18px 22px;height:236px;border-left:3px solid var(--c);position:relative}
+.mm .card .lab{color:var(--c)}
+.mm h4{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin:6px 0 8px}
+.mm p{font-size:15.5px;line-height:1.42;color:var(--muted)}
+.mm li{list-style:none;font-size:15px;line-height:1.4;color:var(--muted);padding:3px 0 3px 14px;position:relative}
+.mm li::before{content:"";position:absolute;left:0;top:11px;width:6px;height:6px;background:var(--c)}
+.mm li b{color:var(--ink);font-weight:650}
+.mm .sm{margin-top:6px;font-size:14px}
+.mm .go{position:absolute;right:-31px;top:42%;font-size:24px;color:var(--t)}
+.gr{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:14px}
+.gr div{padding:14px 16px;border:1px solid var(--line2);border-radius:10px;font-size:14.5px;line-height:1.35;color:var(--muted)}
+.gr b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin-bottom:3px}
+
+/* 10 timeline */
+#tl{position:absolute;left:96px;top:290px;width:1728px;height:590px}
+#tl .mo{position:absolute;top:0;height:100%;border-left:1px solid var(--line2);font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding:0 0 0 8px}
+#tl .ms{position:absolute;top:34px;bottom:36px;border-left:1.5px dashed var(--c)}
+#tl .ms div{position:absolute;left:10px;top:0;width:230px}
+#tl .ms b{display:block;font-size:19px;font-weight:700;letter-spacing:-.015em;color:var(--c)}
+#tl .ms span{display:block;font-size:13.5px;line-height:1.35;color:var(--ink2);margin-top:2px}
+#tl .rw{position:absolute;left:0;right:0;height:58px;border-top:1px solid var(--line2)}
+#tl .rw .nm{position:absolute;left:0;top:10px;width:240px;font-size:15.5px;font-weight:650;line-height:1.2}
+#tl .rw .nm small{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--c);font-weight:400}
+#tl .bar{position:absolute;top:14px;height:30px;border-radius:5px;background:color-mix(in srgb,var(--c) 26%,transparent);border:1px solid var(--c);font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink);padding:7px 10px;white-space:nowrap;overflow:hidden}
+#tl .bar.win{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 14%,transparent) 0 8px,transparent 8px 16px);border-style:dashed}
+
+/* 11 risks */
+.rk{display:grid;grid-template-columns:1fr 640px;gap:24px;margin-top:34px}
+.rk .card{padding:22px 26px}
+.rk table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.4}
+.rk td{padding:11px 12px 11px 0;border-top:1px solid var(--line2);vertical-align:top;color:var(--ink2)}
+.rk tr:first-child td{border:0}
+.rk td:first-child{font-family:var(--mono);font-size:12.5px;color:var(--v);white-space:nowrap}
+.rk td.lv{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.rk td.cr{color:var(--r)}.rk td.hi{color:var(--a)}
+.rk td small{display:block;font-size:14px;color:var(--muted);margin-top:3px}
+.rk li{list-style:none;padding:11px 0;border-top:1px solid var(--line2);font-size:16px;line-height:1.4;color:var(--ink2)}
+.rk li:first-of-type{border:0}.rk li b{font-family:var(--mono);font-size:12.5px;color:var(--a);margin-right:10px;font-weight:500}
+.rk li small{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
+
+/* ══════════════════════════════════════════════════════════════════════
+   THEMES · press T or use the Theme button. Aurora is the base palette above; the deck opens in Drawing sheet.
+   Roles: --v Chase systems · --t composite / table path · --p Visa / reclass · --a today's route / pending · --r breaks
+   ══════════════════════════════════════════════════════════════════════ */
+#stage{color:var(--ink)}
+#stage[data-theme="circuit"]{--bg0:#070A08;--ink:#EAF3E3;--ink2:#C3D0BD;--muted:#8C9B8C;--dim:#5F6E60;--w:233,242,226;--line:rgba(233,242,226,.2);--line2:rgba(233,242,226,.1);
+  --card:#0C120E;--solid:#0E1510;--node:#0A0F0C;--nodex:#170B12;--v:#39C5FF;--t:#C6FF3D;--p:#FF5C8A;--a:#FFB02E;--r:#FF5A5A;
+  --grad:linear-gradient(#C6FF3D,#C6FF3D);--display:var(--mono);--cardsh:0 0 0 1px rgba(198,255,61,.06),0 0 34px rgba(198,255,61,.05);
+  --bgimg:linear-gradient(rgba(198,255,61,.04) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(198,255,61,.04) 1px,transparent 1px) 0 0/48px 48px,radial-gradient(900px 600px at 72% 30%,#111B0E,#060807)}
+#stage[data-theme="circuit"] h2{font-size:41px;letter-spacing:-.045em}#stage[data-theme="circuit"] h1{font-size:112px;letter-spacing:-.05em}
+#stage[data-theme="circuit"] *,#stage[data-theme="paper"] *{border-radius:0!important}
+#stage[data-theme="ember"]{--bg0:#120C0A;--ink:#FFF5EC;--ink2:#EBD9CB;--muted:#B9A396;--dim:#8A766B;--w:255,240,225;--line:rgba(255,240,225,.16);--line2:rgba(255,240,225,.08);
+  --card:rgba(255,240,225,.055);--solid:#1E1512;--node:rgba(26,17,14,.94);--nodex:rgba(46,16,28,.94);--v:#8FB8FF;--t:#FF8A3D;--p:#FF6FA3;--a:#F2D25C;--r:#FF4D4D;
+  --grad:linear-gradient(90deg,#FF8A3D,#FF6FA3 60%,#F2D25C);
+  --bgimg:radial-gradient(760px 540px at 8% 0%,rgba(255,138,61,.3),transparent 70%),radial-gradient(820px 600px at 94% 22%,rgba(255,111,163,.18),transparent 70%),radial-gradient(900px 560px at 50% 112%,rgba(242,210,92,.13),transparent 70%),#120C0A}
+#stage[data-theme="lab"]{--bg0:#F6F8FB;--ink:#0B1220;--ink2:#2B3650;--muted:#5D6880;--dim:#8B94A8;--w:11,18,32;--line:rgba(11,18,32,.17);--line2:rgba(11,18,32,.09);
+  --card:#FFFFFF;--solid:#FFFFFF;--node:#FFFFFF;--nodex:#FFF4FA;--v:#4B4DED;--t:#0A8F7F;--p:#D0269A;--a:#B56A00;--r:#D93636;
+  --grad:linear-gradient(90deg,#4B4DED,#0A8F7F 55%,#D0269A);--cardsh:0 12px 34px rgba(24,48,110,.1),0 1px 2px rgba(24,48,110,.08);
+  --bgimg:radial-gradient(900px 520px at 88% 0%,rgba(75,77,237,.12),transparent 70%),radial-gradient(800px 520px at 6% 100%,rgba(10,143,127,.1),transparent 70%),linear-gradient(180deg,#FBFCFE,#EEF2F8)}
+#stage[data-theme="paper"]{--bg0:#F4EFE4;--ink:#141D2B;--ink2:#333C4A;--muted:#646C79;--dim:#8D93A0;--w:20,29,43;--line:rgba(20,29,43,.34);--line2:rgba(20,29,43,.14);
+  --card:#FBF8F1;--solid:#FBF8F1;--node:#FBF8F1;--nodex:#FBF0EC;--v:#2F4F8F;--t:#0C7A78;--p:#A8347A;--a:#A86F0C;--r:#DD4425;
+  --grad:linear-gradient(#DD4425,#DD4425);--emstyle:italic;--display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--cardsh:5px 5px 0 rgba(20,29,43,.14);
+  --bgimg:radial-gradient(circle at 1px 1px,rgba(20,29,43,.13) 1.1px,transparent 1.6px) 0 0/32px 32px,linear-gradient(180deg,#F4EFE4,#EBE4D5)}
+#stage[data-theme="daylight"]{--bg0:#F7F7FD;--ink:#15142E;--ink2:#34335A;--muted:#66658A;--dim:#9494B4;--w:21,20,46;--line:rgba(21,20,46,.15);--line2:rgba(21,20,46,.08);
+  --card:rgba(255,255,255,.78);--solid:#FFFFFF;--node:#FFFFFF;--nodex:#FFF3FA;--v:#5B48E0;--t:#078A80;--p:#C72A8B;--a:#A86200;--r:#D23B3B;
+  --grad:linear-gradient(90deg,#5B48E0,#078A80 55%,#C72A8B);--cardsh:0 14px 36px rgba(60,50,140,.10),0 1px 2px rgba(60,50,140,.08);
+  --bgimg:radial-gradient(760px 540px at 10% 4%,rgba(157,140,255,.30),transparent 70%),radial-gradient(820px 600px at 92% 24%,rgba(63,224,208,.24),transparent 70%),radial-gradient(900px 560px at 56% 112%,rgba(255,122,198,.22),transparent 70%),#F7F7FD}
+#stage[data-theme="sky"]{--bg0:#EEF4FB;--ink:#0B2240;--ink2:#27405F;--muted:#5A7089;--dim:#8DA0B6;--w:11,34,64;--line:rgba(11,34,64,.17);--line2:rgba(11,34,64,.09);
+  --card:#FFFFFF;--solid:#FFFFFF;--node:#FFFFFF;--nodex:#FFF3F8;--v:#1F5FBF;--t:#0079A8;--p:#B5307C;--a:#9A6200;--r:#C8372D;
+  --grad:linear-gradient(90deg,#1F5FBF,#0079A8);--cardsh:0 10px 30px rgba(20,70,140,.10),0 1px 2px rgba(20,70,140,.08);
+  --bgimg:radial-gradient(1000px 560px at 90% -6%,rgba(31,95,191,.16),transparent 70%),linear-gradient(180deg,#F6FAFE,#E6EEF8)}
+#stage[data-theme="sand"]{--bg0:#FAF5EC;--ink:#2B2118;--ink2:#4A3D30;--muted:#7A6B5C;--dim:#A59889;--w:43,33,24;--line:rgba(43,33,24,.18);--line2:rgba(43,33,24,.09);
+  --card:#FFFDF8;--solid:#FFFDF8;--node:#FFFDF8;--nodex:#FFF2EE;--v:#3D5A99;--t:#B4501A;--p:#A3386C;--a:#8A6A00;--r:#C43C2C;
+  --grad:linear-gradient(90deg,#B4501A,#A3386C);--cardsh:0 10px 28px rgba(90,60,20,.10),0 1px 2px rgba(90,60,20,.08);
+  --bgimg:radial-gradient(900px 520px at 6% 0%,rgba(180,80,26,.12),transparent 70%),radial-gradient(800px 520px at 96% 100%,rgba(61,90,153,.10),transparent 70%),linear-gradient(180deg,#FCF8F1,#F3EBDD)}
+#stage[data-theme="daylight"] .fe.on,#stage[data-theme="sky"] .fe.on,#stage[data-theme="sand"] .fe.on{filter:none}
+#stage[data-theme="daylight"]::after,#stage[data-theme="sky"]::after,#stage[data-theme="sand"]::after{opacity:.5}
+#stage[data-theme="paper"]::after{display:none}
+/* ?still in the address turns motion off (for print, screenshots, or a slow machine) */
+#stage.still *{animation:none!important;transition:none!important}#stage.still .a{opacity:1}
+#stage[data-theme="paper"] h1 em,#stage[data-theme="paper"] h2 em{font-weight:500}
+#stage[data-theme="lab"] .fe.on,#stage[data-theme="paper"] .fe.on{filter:none}
+
+/* ── v2 additions: mapping table, table process ── */
+.mt.c5>div{grid-template-columns:.8fr .8fr .8fr .9fr 1.3fr}
+.tr .cols.map{grid-template-columns:1fr 1.36fr 1fr}
+.mp{margin-top:6px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mp>div{display:grid;grid-template-columns:.55fr .4fr .4fr .75fr .8fr .7fr .9fr .9fr;gap:4px;padding:5px 10px;font-family:var(--mono);font-size:12.5px;color:var(--ink2);border-top:1px solid var(--line2);align-items:center;transition:background .3s}
+.mp>div:first-child{border:0;background:rgba(var(--w),.06);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.mp>div span:nth-child(5){color:var(--dim)}
+.mp>div span:last-child{color:var(--a);font-weight:700;text-align:right}
+.mp>div.hit{background:color-mix(in srgb,var(--t) 16%,transparent);color:var(--ink);box-shadow:inset 3px 0 0 var(--t)}
+.mp>div.hit span:last-child{color:var(--t)}
+.tr .rc.k{border-color:color-mix(in srgb,var(--t) 50%,transparent);background:color-mix(in srgb,var(--t) 5%,transparent)}
+.tr .rc.k>div{border-left-color:color-mix(in srgb,var(--t) 22%,transparent)}.tr .rc.k .lab{color:var(--t)}
+.tr .warn{margin-top:12px;padding:10px 12px;border:1px dashed var(--a);border-radius:8px;font-size:14.5px;line-height:1.4;color:var(--ink2);background:color-mix(in srgb,var(--a) 7%,transparent)}.tr .warn b{color:var(--a)}
+.cover .code .row.mn span{border-style:dashed}
+.oi{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:18px}
+.oi .card{padding:20px 26px;height:372px;border-top:3px solid var(--c)}
+.oi li{list-style:none;padding:9px 0;border-top:1px solid var(--line2);font-size:16.5px;line-height:1.38;color:var(--ink2)}
+.oi li:first-of-type{border:0}.oi li b{color:var(--ink);font-weight:650}
+.oi li small{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
+.oi li i{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--c);margin-right:10px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="top"><div><i></i><b>Visa IRF Composite Code</b> · US Acquiring</div><div id="topR"></div></div>
+
+  <!-- 01 COVER -->
+  <section class="cover" data-label="Cover">
+    <div class="kick a">PBI · Merchant Acquiring · Interchange</div>
+    <h1 class="a" style="--d:150">Visa IRF<br><em>Composite Code</em></h1>
+    <p class="lede a" style="--d:400">For Supermarket and Retail Credit, Visa decides interchange at authorization. Stratus turns Visa's answer into the interchange mnemonic it issues today, so billing, reporting and reconciliation carry on from the mnemonic.</p>
+    <div class="card code a" style="--d:600">
+      <div class="lab">What Visa returns at authorization</div>
+      <div class="row"><span style="--f:2;--c:var(--v)">I^</span><span style="--f:1;--c:var(--v)">C</span><span style="--f:1;--c:var(--v)">Q</span><span style="--f:4;--c:var(--t)">R001</span></div>
+      <div class="row"><span style="--f:4;--c:var(--t)">0000</span><span style="--f:4;--c:var(--t)">2300</span><span style="--f:6;--c:var(--t)">000100</span></div>
+      <div class="lab" style="margin-top:18px">What Stratus assigns from its table · sample</div>
+      <div class="row mn" style="margin-top:10px"><span style="--f:1;--c:var(--a)">V201</span></div>
+      <p>Visa's program and guaranteed rate, matched to a mnemonic. Settlement bills from the mnemonic, as it does today.</p>
+    </div>
+    <div class="meta a" style="--d:800">
+      <div class="card"><span class="lab">Opt-in rollout</span><b>23–24 Apr 2027</b></div>
+      <div class="card"><span class="lab">Mandatory</span><b>October 2027</b></div>
+      <div class="card"><span class="lab">Status</span><b>Draft 0.2 · 15 Dec 2026</b></div>
+    </div>
+  </section>
+
+  <!-- 02 PROBLEM -->
+  <section data-label="Problem statement">
+    <div class="kick a">01 · Problem statement</div>
+    <h2 class="a" style="--d:120">Visa will decide interchange at authorization. <em>Everything downstream still runs on the mnemonic.</em></h2>
+    <div class="p2">
+      <div class="story a" style="--d:300">
+        <div><span class="lab">Today</span><p>Stratus qualifies each transaction and assigns a {{mnemonic}}. It goes to Settlement in the {{SUBSUM|submission summary}}; Settlement prices it from {{PS|PeopleSoft}} and bills under {{BK100}}. The rates live in PeopleSoft, not on Stratus.</p></div>
+        <div style="--c:var(--p)"><span class="lab">Visa's change</span><p>For two new programs ({{S001}} Supermarket, {{R001}} Retail), Visa returns an {{ICC|IRF Composite Code}} in the authorization response: the program and the rate it guarantees if clearing conditions are met.</p></div>
+        <div style="--c:var(--t)"><span class="lab">Our approach</span><p>Keep the mnemonic. Stratus holds a {{MAP|mapping table}} of Visa's composite rows, each with a mnemonic. It matches the composite, assigns the mnemonic, and bills as today.</p></div>
+      </div>
+      <div>
+        <div class="lab a" style="--d:380;margin-bottom:12px">What Chase cannot do today…</div>
+        <div class="tiles">
+          <div class="card a" style="--d:420"><div class="n">01</div><h4>Request it</h4><p>Ask Visa for the code at authorization.</p></div>
+          <div class="card a" style="--d:480"><div class="n">02</div><h4>Carry it</h4><p>Take it from authorization to submission, on all four flows.</p></div>
+          <div class="card a" style="--d:540"><div class="n">03</div><h4>Map it</h4><p>Turn the composite into the right mnemonic.</p></div>
+          <div class="card a" style="--d:600"><div class="n">04</div><h4>Price it</h4><p>Hold Visa's rate in PeopleSoft for each new mnemonic.</p></div>
+          <div class="card a" style="--d:660"><div class="n">05</div><h4>Reclass with rates</h4><p>Send both rates to Settlement when Visa reclassifies ({{BA7}}).</p></div>
+          <div class="card a" style="--d:720"><div class="n">06</div><h4>Keep it current</h4><p>Update table and prices when Visa changes a rate.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="strip a" style="--d:850">
+      <div><span class="lab">If we do nothing</span>Non-compliance with the October 2027 mandate, and the qualifying rate may not be kept.</div>
+      <div><span class="lab">Why keep the mnemonic</span>Billing, reporting and reconciliation all read it. Removing it changes all three.</div>
+      <div><span class="lab">Smaller lift</span>No Settlement change at submission. One change, in the reclass file.</div>
+      <div><span class="lab">Financial exposure</span><span class="pend">Pending</span> volumes from the Analytics team (OQ-05).</div>
+    </div>
+  </section>
+
+  <!-- 03 WHAT CHANGES -->
+  <section data-label="What changes">
+    <div class="kick a">02 · What changes</div>
+    <h2 class="a" style="--d:120">Visa supplies the answer. <em>Stratus still issues the mnemonic.</em></h2>
+    <div class="ba a" style="--d:300">
+      <div></div><div class="hd">Authorization</div><div class="hd">Submission</div><div class="hd">Billing</div><div class="hd">Clearing</div><div class="hd">Reporting</div><div class="hd">Reconciliation</div>
+      <div class="rl" style="--c:var(--a)"><small>Today</small>Chase qualifies</div>
+      <div class="cell" style="--c:var(--a)"><b>Standard authorization</b><p>No interchange result comes back from Visa.</p></div>
+      <div class="cell" style="--c:var(--a)"><b>Chase qualification</b><p>Stratus works out the interchange level and assigns a {{mnemonic}}.</p></div>
+      <div class="cell" style="--c:var(--a)"><b>{{BK100}}</b><p>Settlement prices the mnemonic from {{PS|PeopleSoft}}.</p></div>
+      <div class="cell" style="--c:var(--a)"><b>Visa clears</b><p>Reclasses reach Settlement in the {{DGF|downgrades file}}, billed under {{BK104}}.</p></div>
+      <div class="cell" style="--c:var(--a)"><b>By mnemonic</b><p>{{ANS13|ANS13, ANS16, ACT10}} show the level and downgrade reason.</p></div>
+      <div class="cell" style="--c:var(--a)"><b>{{E2E|E2E Interchange Recon}}</b><p>{{TC33|TC 33 CAS}} compared with Stratus mnemonics.</p></div>
+      <div class="mid">becomes, when Visa returns C0 = 000 and the composite matches the table</div>
+      <div class="rl" style="--c:var(--t)"><small>New</small>Visa qualifies</div>
+      <div class="cell" style="--c:var(--t)"><b>Request the composite</b><p>{{C1|C1 = Y}} in the request; {{C0}} and the composite tags in the response.</p></div>
+      <div class="cell" style="--c:var(--t)"><b>Table match, then mnemonic</b><p>Stratus matches the composite to its {{MAP|mapping table}} and assigns that row's mnemonic.</p></div>
+      <div class="cell" style="--c:var(--v)"><b>{{BK100}}, unchanged</b><p>Same lookup. The new mnemonics are priced at Visa's rates.</p></div>
+      <div class="cell" style="--c:var(--t)"><b>Visa validates</b><p>{{TCR6|TCR 6 pos 75 = Y}}. On {{BA7}}, the downgrades file also carries both rates.</p></div>
+      <div class="cell" style="--c:var(--v)"><b>Unchanged</b><p>Same reports. The new mnemonics appear as new interchange levels.</p></div>
+      <div class="cell" style="--c:var(--v)"><b>Unchanged</b><p>The {{E2E|E2E Interchange Recon Tool}} keeps working, because the mnemonic is kept.</p></div>
+    </div>
+    <div class="card note a" style="--d:600"><b>Everything else stays on today's route.</b> If Visa returns {{C0|C0 007, 002 or 006}}, the composite is missing or malformed, there is no response, or no table row matches, Chase qualification assigns the mnemonic exactly as it does today. The authorization outcome is never changed by this feature.</div>
+  </section>
+
+  <!-- 04 OUTCOMES -->
+  <section data-label="Outcomes">
+    <div class="kick a">03 · Outcomes</div>
+    <h2 class="a" style="--d:120">What a merchant can count on <em>when this lands.</em></h2>
+    <div class="oc">
+      <div class="card a" style="--d:300"><div class="n">1</div><h4>Priced at Visa's guaranteed rate</h4><p>Qualifying Supermarket and Retail Credit transactions, on any of the four flows, unless reclassified ({{BA7}}) or sent down today's route.</p></div>
+      <div class="card a" style="--d:380"><div class="n">2</div><h4>Reports they already know</h4><p>Same reports and statements, same layout. The new programs show up as new interchange levels.</p></div>
+      <div class="card a" style="--d:460"><div class="n">3</div><h4>Reclasses billed from Visa's rates</h4><p>When Visa reclassifies, the adjustment uses the rate that went out and the rate Visa settled, in the cycle it is received.</p></div>
+      <div class="card a" style="--d:540"><div class="n">4</div><h4>No disruption for the rest</h4><p>Transactions that do not qualify are processed exactly as today.</p></div>
+    </div>
+    <div class="lab a" style="--d:650;margin-top:30px">Design principles we hold to</div>
+    <div class="dp a" style="--d:720">
+      <div><i>DP-1</i><b>Today's route stays intact.</b> Anything missing, invalid, uncertain or unmatched takes it, unchanged.</div>
+      <div><i>DP-2</i><b>The mnemonic stays the billing key.</b> Settlement, reporting and the E2E recon keep reading it.</div>
+      <div><i>DP-3</i><b>Never decline because of this feature.</b> Composite handling cannot change the authorization outcome.</div>
+      <div><i>DP-4</i><b>The table is data.</b> Versioned per Visa release, effective-dated, changed without a code release.</div>
+      <div><i>DP-5</i><b>PeopleSoft stays the pricing source.</b> The Stratus table holds Visa's rates to match on, and every change is synced to PeopleSoft.</div>
+      <div><i>DP-6</i><b>A person approves.</b> The automation proposes table and pricing changes. Nothing applies itself.</div>
+    </div>
+  </section>
+
+  <!-- 05 COMPOSITE CODE -->
+  <section class="cc" data-label="The composite code" data-scene="cc">
+    <div class="kick a">04 · The composite code</div>
+    <h2 class="a" style="--d:120">Seven parts, one code: <em>product, program and guaranteed rate.</em></h2>
+    <div class="strip5 a" style="--d:300" id="segs"></div>
+    <div class="card len a" style="--d:380"><span class="lab">Length</span><b>22 characters</b><p>Visa's summary says "20-digit" (OQ-02). <span class="m">^</span> means a space.</p></div>
+    <div class="reads a" style="--d:450">Reads as: <b>Infinite · Credit · Qualified</b>, fee program <b>R001</b>, <b>no</b> incentive discount, <b>2.300 % + $0.100</b> guaranteed if clearing conditions are met. Six of the seven parts are matched to the table.</div>
+    <div class="card det a" style="--d:520" id="segDet"></div>
+    <div class="card rates a" style="--d:600" id="rates"></div>
+  </section>
+
+  <!-- 06 MAPPING TABLE -->
+  <section class="tr" data-label="From composite to mnemonic">
+    <div class="kick a">05 · From composite to mnemonic</div>
+    <h2 class="a" style="--d:120">Visa's table, <em>plus one column:</em> the mnemonic.</h2>
+    <div class="pick a" style="--d:260" id="trPick"></div>
+    <div class="cols map a" style="--d:380" id="trCols"></div>
+    <div class="card rc k a" style="--d:520">
+      <div><span class="lab">New on Stratus</span><b>{{MAP|Mapping table}}</b></div>
+      <div><span class="lab">1 · It replaces qualification, not the mnemonic</span>For a match, Stratus does not run its own qualification. It takes the mnemonic from the row. Everything after that is today's process.</div>
+      <div><span class="lab">2 · No match means today's route</span>A composite with no matching row goes through Chase qualification as now, and raises an alert so the row can be added. <span class="pend">To confirm.</span></div>
+      <div><span class="lab">3 · It is kept current for us</span>An AI-assisted process reads each Visa release, proposes the row and price changes, and a person approves them.</div>
+    </div>
+  </section>
+
+  <!-- 07 RECLASS -->
+  <section data-label="Reclass">
+    <div class="kick a">06 · Reclass · BA7</div>
+    <h2 class="a" style="--d:120;font-size:50px">Reclass stays as it is, <em>with both rates added to the file.</em></h2>
+    <div class="rq-ex a" style="--d:260">
+      <div class="card" style="--c:var(--v)"><span class="lab">1 · Billed at submission</span><b>$2.40</b><p>$100 sale, mnemonic V201, under {{BK100}}.</p></div>
+      <div class="ar">→</div>
+      <div class="card" style="--c:var(--p)"><span class="lab">2 · Visa reclassifies ({{BA7}})</span><b>3.150 % + $0.10</b><p>The settled rate, in Visa's advice.</p></div>
+      <div class="ar">→</div>
+      <div class="card gap" style="--c:var(--t);border-color:var(--t);box-shadow:0 0 30px color-mix(in srgb,var(--t) 22%,transparent)"><span class="lab">3 · {{DGF|Downgrades file}}</span><b>2 rates added</b><p>Rate at clearing and reclass rate.</p></div>
+      <div class="ar">→</div>
+      <div class="card" style="--c:var(--v)"><span class="lab">4 · Posted to the merchant</span><b>+ $0.85</b><p>Adjustment under {{BK104}}, same cycle.</p></div>
+    </div>
+    <div class="rq">
+      <div class="card a" style="--d:400;--c:var(--a)">
+        <div class="id"><i>A</i>Today<span>Believed · to confirm</span></div>
+        <h4>Two mnemonics in the file. Settlement works out the rest.</h4>
+        <div class="hand"><div><span class="lab">Stratus</span>Matches Visa's advice to the original sale.</div><em>→</em><div class="x"><span class="lab">Downgrades file</span>Mnemonic at clearing · adjusted mnemonic.</div><em>→</em><div class="does"><span class="lab">Settlement</span>Looks up both rates, calculates the difference, bills {{BK104}}.</div></div>
+        <div class="pc"><div class="y">Works today, no build.</div><div class="n">Needs an adjusted mnemonic, priced, for every reclass destination.</div><div class="y">Kept as the fallback.</div><div class="n">Settlement recalculates what Stratus already holds.</div></div>
+      </div>
+      <div class="card a" style="--d:500;--c:var(--t)">
+        <div class="id"><i>B</i>At go-live<span>Proposed · in scope</span></div>
+        <h4>Same file, two rates added. Settlement bills the difference.</h4>
+        <div class="hand"><div class="does"><span class="lab">Stratus</span>Same match. Adds the rate that went out in clearing and Visa's reclass rate.</div><em>→</em><div class="x"><span class="lab">Downgrades file</span>Both mnemonics · clearing rate · reclass rate.</div><em>→</em><div><span class="lab">Settlement</span>Reclass rate minus clearing rate, on the sale. Bills {{BK104}}.</div></div>
+        <div class="pc"><div class="y">Uses the rate Visa actually settled.</div><div class="n">The one Settlement change in this design.</div><div class="y">No rate lookup or recalculation.</div><div class="n">File layout changes for both teams.</div><div class="y">If the rates are absent, A still works.</div></div>
+      </div>
+    </div>
+    <div class="strip rq-st a" style="--d:640;margin-top:18px">
+      <div><span class="lab">Confirm · Settlement team</span>Is A how the downgrades file and BK104 work today?</div>
+      <div><span class="lab">Confirm · Settlement team</span>Can Settlement take the two rates by April? If not, go live on A.</div>
+      <div><span class="lab">Open · Visa</span>The {{NQ|Non-Qualified program}} code and rates are not published, so the adjusted mnemonic cannot be set yet.</div>
+      <div><span class="lab">Open · discount</span>Which rate "went out" when a discount applies. See the open item. Rates shown are illustrative.</div>
+    </div>
+  </section>
+
+  <!-- 08 OPEN ITEM · DISCOUNT -->
+  <section data-label="Open item · discount">
+    <div class="kick a" style="color:var(--a)">Open item · incentive discount · not decided</div>
+    <h2 class="a" style="--d:120;font-size:50px">Visa can discount the rate. <em>The mnemonic does not carry that.</em></h2>
+    <div class="rq-ex a" style="--d:260">
+      <div class="card" style="--c:var(--p)"><span class="lab">1 · Visa returns</span><b>2.300 % − 0.150 %</b><p>Composite with Fee Rate Discount 0150.</p></div>
+      <div class="ar">→</div>
+      <div class="card" style="--c:var(--t)"><span class="lab">2 · Stratus matches</span><b>V201</b><p>The discount is not part of the match.</p></div>
+      <div class="ar">→</div>
+      <div class="card" style="--c:var(--v)"><span class="lab">3 · Settlement bills</span><b>$2.40</b><p>$100 sale at V201's rate, 2.300 % + $0.10.</p></div>
+      <div class="ar">→</div>
+      <div class="card gap" style="--c:var(--a)"><span class="lab">4 · Visa's net fee</span><b>$2.25</b><p>$0.15 less than billed, if the discount applies.</p></div>
+    </div>
+    <div class="oi">
+      <div class="card a" style="--d:400;--c:var(--a)"><span class="lab" style="color:var(--a)">What we do not know yet</span><ul>
+        <li><i>1</i><b>Do S001 and R001 composites ever carry a discount?</b><small>All 12 rows Visa published show 0000. Visa's own worked example shows 0150. · Visa CSM</small></li>
+        <li><i>2</i><b>Is the rate in the composite before or after the discount?</b><small>This page assumes before. · Visa CSM</small></li>
+        <li><i>3</i><b>Is the discount the merchant's, or does it stay with Chase?</b><small>Decides whether billing has to reflect it at all. · PBI Product / Pricing</small></li>
+        <li><i>4</i><b>How many discount values are there?</b><small>A short fixed list is manageable as extra rows. An open range is not. · Visa CSM</small></li>
+        <li><i>5</i><b>Does a BA7 reclass remove the discount?</b><small>Affects the two rates in the downgrades file. · Visa CSM</small></li></ul></div>
+      <div class="card a" style="--d:500;--c:var(--v)"><span class="lab" style="color:var(--v)">Ways it could go · none chosen</span><ul>
+        <li><i>A</i><b>A mnemonic for each discounted row.</b><small>Exact billing by the same lookup. More rows and more PeopleSoft prices to keep in step.</small></li>
+        <li><i>B</i><b>Bill the base rate, pass the discount separately.</b><small>Mnemonic bills as shown; the discount follows as its own credit. Needs a Settlement change.</small></li>
+        <li><i>C</i><b>Treat a discounted composite as no match.</b><small>It takes today's route. Safe, but those transactions lose the table path.</small></li>
+        <li><i>D</i><b>Bill the base rate and stop there.</b><small>Only right if the discount is not the merchant's (question 3).</small></li></ul></div>
+    </div>
+    <div class="strip rq-st a" style="--d:640;margin-top:18px">
+      <div><span class="lab">For now</span>The table is matched on the six other fields. A discounted composite still matches and bills at the mnemonic's rate.</div>
+      <div><span class="lab">So we know the size</span>From go-live, every composite with a non-zero discount is counted, by merchant and value.</div>
+      <div><span class="lab">Needed by</span>Before the table design is fixed: options A and C change the table; option B changes Settlement.</div>
+    </div>
+  </section>
+
+  <!-- 09 FLOW -->
+  <section class="fl" data-label="Architecture flow" data-scene="flow">
+    <div class="kick a">07 · Architecture flow</div>
+    <h2 class="a" style="--d:100">Follow one transaction <em>from the terminal to the statement.</em></h2>
+    <div class="ctl a" style="--d:220" id="fctl"></div>
+    <div id="fmap" class="a" style="--d:320"></div>
+    <div class="card cap a" style="--d:450" id="fcap"></div>
+  </section>
+
+  <!-- 10 TABLE MANAGEMENT -->
+  <section data-label="Keeping the table current">
+    <div class="kick a">08 · Keeping the table current</div>
+    <h2 class="a" style="--d:120">Table and PeopleSoft, in step. <em>AI proposes, a person approves.</em></h2>
+    <div class="rl rl2">
+      <div class="card a" style="--d:300"><span class="lab">What it reads</span><h4>Visa's published rules, layered</h4>
+        <div class="lay base"><span>U.S. IRF Rate Qualification Guide</span><small>baseline</small></div>
+        <div class="lay"><span>+ Technical Letters</span><small>e.g. Article 11.4.1</small></div>
+        <div class="lay"><span>+ Articles</span><small>amendments</small></div>
+        <div class="dn">↓</div>
+        <div class="tbl"><b>Mapping table · Stratus</b><small>Visa's composite rows, each with one mnemonic.</small></div>
+        <div class="dn">↓</div>
+        <div class="tbl" style="border-color:var(--v);background:color-mix(in srgb,var(--v) 8%,transparent)"><b style="color:var(--v)">Pricing request · PeopleSoft</b><small>The same change, as a rate per mnemonic.</small></div>
+      </div>
+      <div class="card a" style="--d:400"><span class="lab">Step 1 · When Visa publishes a release</span><h4>Propose the change, row by row</h4>
+        <p class="sm" style="margin-top:0">The process reads the release and lists what would change in the table, with the Visa page it came from.</p>
+        <div class="mt c4"><div><span>Row</span><span>Before</span><span>After</span><span></span></div>
+          <div><span>R001 · I^ Q · V201</span><span>2300</span><span>2350</span><i style="--c:var(--t)">rate change</i></div>
+          <div><span>S001 · F^ · new</span><span>none</span><span>1800</span><i style="--c:var(--v)">new row + mnemonic</i></div>
+          <div><span>S001 · A^ · V106</span><span>1500</span><span>1500</span><i>same</i></div></div>
+        <div class="outc" style="--c:var(--t)"><b>Approved.</b> The Stratus table and the PeopleSoft pricing request are produced together, with Visa's effective date.</div>
+        <div class="outc" style="--c:var(--r)"><b>Rejected or unclear.</b> Nothing changes. The current table stays in force.</div>
+        <p class="sm">Rows are illustrative.</p>
+      </div>
+      <div class="card a" style="--d:500"><span class="lab">Step 2 · Before the change takes effect</span><h4>Sync to {{PS|PeopleSoft}}, then confirm</h4>
+        <p class="sm" style="margin-top:0">The pricing team applies the request. The process then reads PeopleSoft back and compares it with the table, mnemonic by mnemonic.</p>
+        <div class="mt c4"><div><span>Mnemonic</span><span>Table</span><span>PeopleSoft</span><span></span></div>
+          <div><span>V201 · R001 · I^ Q</span><span>2.350</span><span>2.350</span><i style="--c:var(--t)">in step</i></div>
+          <div><span>V107 · S001 · F^</span><span>1.800</span><span>none</span><i style="--c:var(--r)">not priced</i></div>
+          <div><span>V106 · S001 · A^</span><span>1.500</span><span>1.500</span><i style="--c:var(--t)">in step</i></div></div>
+        <div class="outc" style="--c:var(--t)"><b>All in step.</b> The row goes live on Visa's effective date.</div>
+        <div class="outc" style="--c:var(--r)"><b>Not in step.</b> The row is held and ops is alerted. A mnemonic is never live without its price.</div>
+        <div class="outc" style="--c:var(--a)"><b>In production, no matching row.</b> Alerts are grouped by composite, with volume, and fed back to step 1.</div>
+      </div>
+    </div>
+    <div class="strip a" style="--d:650;margin-top:18px">
+      <div><span class="lab">Go-live gate</span>Table approved and every mnemonic priced in PeopleSoft and confirmed in step, before the request is switched on.</div>
+      <div><span class="lab">Reconciliation is BAU</span>The {{E2E|E2E Interchange Recon Tool}} covers these transactions as it does all others. No new recon control.</div>
+      <div><span class="lab">Scope now</span>Table upkeep and the PeopleSoft sync only. The earlier assurance engine is dropped.</div>
+    </div>
+  </section>
+
+  <!-- 11 DELIVERABLES -->
+  <section data-label="Deliverables" data-scene="del">
+    <div class="kick a">09 · Deliverables</div>
+    <h2 class="a" style="--d:120">Six deliverables, <em>cut by flow.</em> Click any one for its requirements.</h2>
+    <div id="dmap" class="a" style="--d:300"></div>
+  </section>
+
+  <!-- 12 KPIs -->
+  <section data-label="KPIs">
+    <div class="kick a">10 · Measuring success</div>
+    <h2 class="a" style="--d:120">Three objectives. <em>Baselines are still owed.</em></h2>
+    <div class="kp">
+      <div class="card a" style="--d:300"><div class="id">BO-1</div><h4>Adoption of the composite path</h4><p>Share of eligible Supermarket and Retail Credit card-present transactions, Flows 1–4, that receive {{C0|C0 = 000}} and match a table row.</p>
+        <div class="bt"><div><span class="lab">Baseline</span><b>0 %</b><small>Not requested today</small></div><div><span class="lab">Target</span><b>100 %</b><small>of eligible by Oct 2027. April go-live share <span class="pend">pending</span></small></div></div><div class="by">Measured daily. No-match volume is reported alongside.</div></div>
+      <div class="card a" style="--d:380"><div class="id">BO-2</div><h4>Qualification and reclass accuracy</h4><p>Share of matched transactions that clear at the Visa-returned rate (no {{BA7}}), and share of BA7 reclasses billed from the rates in the downgrades file.</p>
+        <div class="bt"><div><span class="lab">Baseline</span><b class="pend">Pending</b><small>Current reclass / downgrade rate (OQ-05)</small></div><div><span class="lab">Target</span><b>100 %</b><small>of reclasses processed. Clear-at-rate share <span class="pend">pending</span></small></div></div><div class="by">Measured from clearing advices and BK104 postings.</div></div>
+      <div class="card a" style="--d:460"><div class="id">BO-3</div><h4>Billing correctness</h4><p>Share of matched transactions where the interchange billed from the mnemonic equals what Visa settled.</p>
+        <div class="bt"><div><span class="lab">Baseline</span><b class="pend">Pending</b><small>Analytics team (OQ-05)</small></div><div><span class="lab">Target</span><b>100 %</b><small>match, excluding the discount open item</small></div></div><div class="by">Measured by the E2E Interchange Recon Tool, as today.</div></div>
+    </div>
+    <div class="lab a" style="--d:560;margin-top:22px">Merchant-level monitoring · matched transactions carry no Chase downgrade reason</div>
+    <div class="mm a" style="--d:640">
+      <div class="card" style="--c:var(--t)"><span class="lab">Watch per merchant, against its own history</span><h4>Effective interchange rate</h4><p>The blended rate a merchant pays on these programs. When it gets worse, the cause sits in one of two places, so both are monitored.</p><span class="go">→</span></div>
+      <div class="card" style="--c:var(--v)"><span class="lab">1 · At authorization</span><h4>Visa promises a worse rate up front</h4>
+        <ul><li><b>Share getting {{C0|C0 = 000}} falls.</b> More transactions fail Visa's check and drop to today's route.</li><li><b>Mnemonic mix shifts.</b> The merchant's transactions land on different table rows than usual.</li></ul>
+        <p class="sm">Usually the data sent in the request: entry mode, merchant type, product mix, MVV / EVV present.</p></div>
+      <div class="card" style="--c:var(--p)"><span class="lab">2 · At clearing</span><h4>Visa promised, then reclassified</h4>
+        <ul><li><b>Share reclassified ({{BA7}}) rises.</b> More transactions are moved to the Non-Qualified program after billing.</li></ul>
+        <p class="sm">Often timeliness: the purchase date is more than one day from the authorization. Also the card-present indicator and other clearing data.</p></div>
+    </div>
+    <p class="sm a" style="--d:760;font-size:15.5px">These use data the mnemonic route already produces. Visa's reclass says only BA7, not why, so an analyst confirms the cause before a merchant conversation.</p>
+  </section>
+
+  <!-- 13 TIMELINE -->
+  <section data-label="Timeline" data-scene="tl">
+    <div class="kick a">11 · Timeline</div>
+    <h2 class="a" style="--d:120">About eighteen weeks to production. <em>Visa's dates are fixed.</em></h2>
+    <div id="tl" class="a" style="--d:300"></div>
+  </section>
+
+  <!-- 14 RISKS -->
+  <section data-label="Risks and open questions">
+    <div class="kick a">12 · Risks and open questions</div>
+    <h2 class="a" style="--d:120">What could stop this, <em>and what we need answered first.</em></h2>
+    <div class="rk">
+      <div class="card a" style="--d:300"><div class="lab" style="margin-bottom:6px">Top risks</div><table>
+        <tr><td>R-001</td><td>About 18 weeks to production, questionnaire due 29 Jan, six or more teams.<small>Confirm enrolment by mid-January; flows ship independently; fallback is today's route, with October still achievable.</small></td><td class="lv cr">Critical</td></tr>
+        <tr><td>New</td><td>The table or a PeopleSoft price is wrong or late after a Visa release, so merchants are billed the wrong rate.<small>A person approves every change; PeopleSoft is confirmed in step before a row goes live; the E2E Interchange Recon Tool catches any difference after.</small></td><td class="lv cr">Critical</td></tr>
+        <tr><td>New</td><td>Discounted composites bill at the mnemonic's base rate.<small>Open item. Counted from go-live so the exposure is known.</small></td><td class="lv hi">High</td></tr>
+        <tr><td>New</td><td>Settlement cannot take the two rates in the downgrades file by April.<small>Go live on today's reclass process; that needs an adjusted mnemonic priced for the Non-Qualified program.</small></td><td class="lv hi">High</td></tr>
+        <tr><td>R-003</td><td>Architecture exception for Tandem is refused.<small>Raise early; fallback is Flow 4 stays on today's route.</small></td><td class="lv hi">High</td></tr>
+        <tr><td>R-004</td><td>Visa's v2.0 letter changes fields or rules.<small>Design to v1.0, track v2.0. Rate changes are table changes, not code.</small></td><td class="lv hi">High</td></tr>
+      </table></div>
+      <div class="card a" style="--d:400"><div class="lab" style="margin-bottom:6px">Needed before the design is fixed</div><ul>
+        <li><b>New</b>How the incentive discount is handled.<small>Visa CSM + PBI Product / Pricing · fully open</small></li>
+        <li><b>New</b>Non-Qualified program code and rates, for the adjusted mnemonic.<small>Visa CSM</small></li>
+        <li><b>New</b>Confirm what the downgrades file carries today, and that Settlement can use two rates.<small>Settlement team</small></li>
+        <li><b>New</b>The real mnemonics, and who owns PeopleSoft pricing for them.<small>Stratus + Pricing</small></li>
+        <li><b>New</b>Confirm a composite with no matching row takes today's route.<small>Stratus team</small></li>
+        <li><b>OQ-01</b>Visa controlled-rollout enrolment for April 2027.<small>PBI Product + Visa CSM · before 29 Jan 2027</small></li>
+        <li><b>OQ-05</b>Volumes, baselines, KPI targets, interchange exposure.<small>PBI Product Analytics Team</small></li>
+      </ul></div>
+    </div>
+  </section>
+
+  <div id="def"><div class="lab"></div><h5></h5><p></p><div class="src"></div></div>
+  <div id="modal"><div class="box"><button class="btn x">Close ✕</button><div id="mbody"></div></div></div>
+
+  <div class="nav">
+    <div class="pg"><b id="pgN">01</b> / <span id="pgT"></span></div><div class="lb" id="pgL"></div><button class="btn" id="th" title="Press T to change theme"></button>
+    <div class="dots" id="dots"></div>
+    <button class="btn" id="bk">← Back</button><button class="btn" id="nx">Next →</button>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════════
+   GLOSSARY · every dotted-underlined term opens one of these.
+   Source: context_definition.md (code-index.md) and Product Owner direction, 15 Dec 2026.
+   ══════════════════════════════════════════════════════════════════════ */
+var G={
+ IRF:["IRF","Interchange Reimbursement Fee: the interchange Visa assesses for the issuer.","SRC-001 p.5"],
+ ICC:["IRF Composite Code (ICC)","Code Visa returns at authorization identifying the qualifying fee program, any incentive, and the rate Visa will guarantee, assuming all clearing conditions are met.","SRC-001 p.5, Tables 11.4.1.A–B"],
+ C1:["Tag C1 · Request ICC","Y = the acquirer requests the composite code. Sent in the 0100 request inside Field 111, Dataset ID 04, and echoed in the 0110. An invalid value is rejected by Visa with 0825.","SRC-001 Table 11.4.1.F"],
+ C0:["Tag C0 · Reason code","000 successful · 002 system error · 006 invalid jurisdiction · 007 qualification criteria not met. The composite tags are only present when C0 = 000.","SRC-001 Table 11.4.1.F"],
+ F111:["Field 111 · Dataset ID 04","Additional Transaction Specific Data, in Tag-Length-Value format. Dataset 04, \"Expanded Amount Fees\", is the new dataset that carries the request and the composite.","SRC-001 Table 11.4.1.E"],
+ T8:["Tags 80, 8B, 8C, 8D, 8E","80 Fee Type Code (22 = interchange reimbursement fee) · 8B Fee Program Code · 8C Fee Rate Discount · 8D Fee Rate on Transaction Value · 8E Fee Amount Per Transaction. 8C–8E carry 3 implied decimals.","SRC-001 Table 11.4.1.F"],
+ S001:["S001 · Base Fee Supermarket Credit","New Visa base fee program for MCC 5411 (grocery stores and supermarkets). Rates from 1.500 % + $0.070 to 2.000 % + $0.070 by product.","SRC-001 Table 11.4.1.D"],
+ R001:["R001 · Base Fee Retail Credit","New Visa base fee program for MCC 5311 (department stores) and 5999 (miscellaneous and specialty retail). Rates from 1.510 % + $0.100 to 2.300 % + $0.100 by product.","SRC-001 Table 11.4.1.D"],
+ BA7:["BA7 · Reclassification reason","\"IRF Composite Code reclassification has occurred\": the transaction failed the S001 / R001 clearing checks and was moved to the Non-Qualified Base Fee Program. Arrives in TC 04, TCR 9 with the settled fee fields.","SRC-001 Tables 11.4.1.L–M"],
+ NQ:["Non-Qualified Base Fee Program","The program Visa reclassifies a transaction to when it fails the S001 / R001 clearing checks. Its code and rates are not given in the Technical Letter; expected in the next U.S. IRF Rate Qualification Guide.","SRC-001 Table 11.4.1.L"],
+ TCR6:["TCR 6 position 75 · Request ICC","BASE II Limited-Use Data. Y = the acquirer requested the code; space = not requested. Send Y only when the approved 0110 returned C0 = 000.","SRC-001 Table 11.4.1.I"],
+ TCRE:["TCR E · Supplemental Payment Data","BASE II record carrying the composite fields back to participating acquirers, positions 139–156.","SRC-001 Table 11.4.1.J"],
+ TC04:["TC 04, TCR 9 · Reclassification Advice","Advice Visa sends when it reclassifies a transaction. Carries the reason (BA7) and the settled fee program, discount, rate and per-transaction amount.","SRC-001 Table 11.4.1.M"],
+ TC33:["TC 33 · Clearing and Settlement Advice (CAS)","BASE II advice record to subscribing acquirers; a new TCR 4 carries the composite fields. The E2E Interchange Recon Tool compares TC 33 CAS with Stratus mnemonics, and keeps working because the mnemonic is kept.","SRC-001 Table 11.4.1.N; PD-005"],
+ VIP:["Visa V.I.P.","Visa's authorization system. Receives the 0100 request and returns the 0110 response with C0 and, when successful, the composite tags.","SRC-001 p.5"],
+ B2:["Visa BASE II","Visa's clearing and settlement system. Validates clearing qualification and reclassifies to the Non-Qualified Base Fee Program with BA7 when checks fail.","SRC-001 p.5"],
+ mnemonic:["Mnemonic · interchange level code","Stratus / CMS internal 3–4 character interchange-level identifier. Stratus generates it, it travels in the submission summary, and Settlement prices it from PeopleSoft. Kept for composite transactions: the mapping table supplies it. V101, V201 and similar in this deck are samples.","SRC-003 §6; Product Owner, 15 Dec 2026"],
+ MAP:["Mapping table (new, on Stratus)","Visa's Table 11.4.1.D rows (Product ID, AFS, SQI, Fee Program Code, Fee Rate Discount, Fee Rate on Transaction Value, Fee Amount Per Transaction) with one mnemonic added per row. Stratus matches the composite on every field except the discount and assigns the row's mnemonic.","Product Owner, 15 Dec 2026; SRC-001 Table 11.4.1.D"],
+ SUBSUM:["Submission summary","What Stratus sends Settlement at submission. It carries the mnemonic. No change to its format in this design.","Product Owner, 15 Dec 2026"],
+ PS:["PeopleSoft pricing","Where the rate for each mnemonic is set up. Settlement looks the mnemonic up here to bill. Each new mnemonic needs a price equal to the Visa rate in its table row.","Product Owner, 15 Dec 2026; Registry"],
+ DGF:["Downgrades file","File from Stratus to Settlement for reclasses. Believed to carry the mnemonic at time of clearing and the adjusted mnemonic; Settlement calculates the difference and bills BK104. Proposed: add the rate that went out in clearing and the reclass rate. To confirm with Settlement.","Product Owner, 15 Dec 2026"],
+ E2E:["E2E Interchange Recon Tool","Today's end-to-end interchange reconciliation. It compares Visa's TC 33 CAS advices with Stratus mnemonics. Because composite transactions keep a mnemonic, it covers them with no change.","Product Owner, 15 Dec 2026; PD-005"],
+ TMP:["Table management process","AI-assisted process that reads each Visa release, proposes row changes to the mapping table and the matching PeopleSoft pricing request, and holds both for a person's approval. Confirms PeopleSoft is in step with the table before a change takes effect, and handles no-match alerts. It is not a recon control; reconciliation stays with the E2E Interchange Recon Tool.","Product Owner, 15 Dec 2026"],
+ ILDR:["ILDR downgrade-reason codes","Stratus downgrade-reason codes (299 defined, for example 154 supermarket, 201 no auth, 724 not CPS qualified). Produced by Chase qualification, so today's route only.","SRC-004"],
+ BK100:["BK100","Settlement service code for regular pass-through interchange, priced via the mnemonic. Used for composite-matched transactions too; no new service code.","SRC-003"],
+ BK104:["BK104 · Reclass adjustment","Settlement service code under which reclass adjustments are billed today. Kept for composite reclasses (BA7).","Product Owner, 7 and 15 Dec 2026"],
+ ANS13:["ANS13 · ANS16 · ACT10","Interchange Qualification Detail report, Interchange Qualification Summary report, and Deposit Detail Financial Report.","Knowledge Hub registry"],
+ INT005:["INT-005","Architecture guardrail: no new integrations with Orbital, Tandem or NetConnect. Flow 4 needs an approved exception.","Knowledge Hub registry; PD-004"],
+ Stratus:["Stratus (CMS)","Core authorization for Flows 1–2, clearing for all flows, and the system that generates the interchange mnemonic.","SRC-003 §6; SRC-004"],
+ RSW:["R-SWITCH","Renovite payment orchestration: the Commerce platform's strategic router and modern authorization engine. Authorizes Flow 3.","Registry; SRC-005"],
+ UPG:["UPG","Unified Payment Gateway, the modern merchant gateway. Routes to Stratus (Flow 2) or R-SWITCH (Flow 3).","Registry"],
+ Tandem:["Tandem","Legacy authorization host for Flow 4. Being decommissioned; changes need an INT-005 exception.","Registry"],
+ STL:["itSettlement","Core settlement: prices submission summaries into service codes and Financial Events. Looks the mnemonic up against PeopleSoft pricing.","Registry"],
+ REP:["Merchant reporting","Unified Data / Digital Reporting: ANS13, ANS16, ACT10 and statements. Reads the mnemonic, so no layout change.","Registry"],
+ BAU:["Today's route (BAU)","Chase qualification → mnemonic → BK100 → ILDR front-end downgrade codes, reconciled by the E2E Interchange Recon Tool. Unchanged by this initiative.","solution-intent UC-006"],
+ F1:["Flow 1 · Full Core","Authorization on Stratus → clearing on Stratus → billing in Settlement.","SRC-005"],
+ F2:["Flow 2 · Hybrid","Merchant on the UPG gateway → authorization and clearing on Stratus.","SRC-005"],
+ F3:["Flow 3 · Hybrid Auth","Merchant on UPG → authorization on R-SWITCH → clearing on Stratus. The hand-off to Stratus clearing is not documented (OQ-09).","SRC-005"],
+ F4:["Flow 4 · Tandem Auth","Tandem merchant → authorization on Tandem → clearing on Stratus. Needs the INT-005 exception.","Session D.3"],
+ HUM:["Approval","Every proposed change to the mapping table or to PeopleSoft pricing is held for a person to approve. Nothing applies itself.","DP-6"],
+ VREL:["Visa release","A new U.S. IRF Rate Qualification Guide, Technical Letter or Article that adds, changes or retires a fee program row or rate.","SRC-001"]
+};
+function T(s){return s.replace(/\{\{(\w+)(?:\|([^}]+))?\}\}/g,function(_,k,l){return '<span class="t" data-g="'+k+'">'+(l||k)+'</span>'})}
+
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+  var stage=$("#stage"), slides=$$("section",stage), cur=-1, step=0, SC={}, scale=1;
+  var pad=function(n){return (n<10?"0":"")+n};
+  slides.forEach(function(s){s.innerHTML=T(s.innerHTML)});
+  function fit(){scale=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform="translate(-50%,-50%) scale("+scale+")"}
+  addEventListener("resize",fit);fit();
+
+  /* definition card */
+  var def=$("#def");
+  function showDef(k,el){var g=G[k];if(!g)return;$(".lab",def).textContent="Definition";$("h5",def).textContent=g[0];$("p",def).textContent=g[1];$(".src",def).textContent="Source · "+g[2];
+    var sr=stage.getBoundingClientRect(),r=el.getBoundingClientRect(),x=(r.left-sr.left)/scale,y=(r.bottom-sr.top)/scale+12;
+    x=Math.max(24,Math.min(1920-504,x));def.style.left=x+"px";def.classList.add("open");
+    var h=def.offsetHeight;if(y+h>1050)y=(r.top-sr.top)/scale-h-12;def.style.top=y+"px"}
+  stage.addEventListener("click",function(e){var t=e.target.closest("[data-g]");if(t){e.stopPropagation();showDef(t.dataset.g,t)}else if(!e.target.closest("#def"))def.classList.remove("open")});
+
+  /* shared connector geometry: rect {x,y,w,h}; sides r l t b; offsets 0..1 along the side */
+  function anc(n,s,o){o=o==null?.5:o;return s==="r"?[n.x+n.w,n.y+n.h*o,1,0]:s==="l"?[n.x,n.y+n.h*o,-1,0]:s==="t"?[n.x+n.w*o,n.y,0,-1]:[n.x+n.w*o,n.y+n.h,0,1]}
+  function conn(a,b,as,bs,ao,bo){var p=anc(a,as,ao),q=anc(b,bs,bo),k=Math.max(30,Math.hypot(q[0]-p[0],q[1]-p[1])*.42);
+    return "M"+p[0]+","+p[1]+" C"+(p[0]+p[2]*k)+","+(p[1]+p[3]*k)+" "+(q[0]+q[2]*k)+","+(q[1]+q[3]*k)+" "+q[0]+","+q[1]}
+  function dress(svg){ /* arrowheads + labels, after paths are in the DOM */
+    $$("path.fe",svg).forEach(function(p){var L=p.getTotalLength(),e=p.getPointAtLength(L),b=p.getPointAtLength(L-3),ang=Math.atan2(e.y-b.y,e.x-b.x)*180/Math.PI,ns="http://www.w3.org/2000/svg";
+      var h=document.createElementNS(ns,"path");h.setAttribute("d","M0,0 L-10,-5 L-10,5 Z");h.setAttribute("transform","translate("+e.x+","+e.y+") rotate("+ang+")");h.setAttribute("class","fh");h.dataset.e=p.dataset.e;h.style.cssText=p.style.cssText;svg.appendChild(h);
+      if(p.dataset.l){var m=p.getPointAtLength(L*(+p.dataset.lp||.5)),t=document.createElementNS(ns,"text");t.setAttribute("x",m.x+(+p.dataset.lx||0));t.setAttribute("y",m.y+(+p.dataset.ly||-9));t.setAttribute("class","fl-t");t.dataset.e=p.dataset.e;t.style.cssText=p.style.cssText;t.textContent=p.dataset.l;svg.appendChild(t)}})}
+
+  /* ══════════════════════════════════════════════════════════════════════
+     MAPPING TABLE DATA · Visa Table 11.4.1.D plus one mnemonic per row.
+     Mnemonics are SAMPLES (V1nn Supermarket, V2nn Retail). Replace with the real ones here.
+     ══════════════════════════════════════════════════════════════════════ */
+  var PG={S001:["Supermarket","Base Fee Supermarket Credit",.07,[2.000,1.650,2.000,1.650,1.500,1.500],"V10","Supermarket Credit · MCC 5411"],
+          R001:["Retail","Base Fee Retail Credit",.10,[2.300,1.900,2.100,1.650,1.650,1.510],"V20","Retail Credit · MCC 5311, 5999"]};
+  var PR=[["I^","Q","Visa Infinite, spend qualified","I^ Q"],["I^","N","Visa Infinite","I^ N"],["D^","^","Visa Signature Preferred","D^"],["C^","^","Visa Signature","C^"],["B^","^","Visa Traditional Rewards","B^"],["A^","^","Visa Traditional","A^"]];
+  function z(n,l){n=""+Math.round(n*1000);while(n.length<l)n="0"+n;return n}
+  function mn(pg,i){return PG[pg][4]+(i+1)}
+
+  /* ════════ 05 · composite code ════════ */
+  (function(){
+    var S=[
+      ["PID","Product ID","I^",2,0,"Card product of the transaction.","I^ = Visa Infinite. Others in scope: D^ Signature Preferred, C^ Signature, B^ Traditional Rewards, A^ Traditional.","Field 62.23",1],
+      ["AFS","Account Funding Source","C",1,0,"Funding source of the account.","C = Credit. Every product in scope is credit.","",1],
+      ["SQI","Spend Qualified Indicator","Q",1,0,"Spend-qualified value for the product; a space if the product is not subject to account-level processing.","Q here. Only Visa Infinite is subject to account-level processing, so only it splits into Q and N rows.","",1],
+      ["Program","Fee Program Code","R001",4,1,"Product-agnostic IRF Base Fee Program. It also defines the criteria that must be met at clearing for the rate to be kept.","R001 = Base Fee Retail Credit. The other program in scope is S001, Base Fee Supermarket Credit.","Tag 8B",1],
+      ["Discount","Fee Rate Discount","0000",4,1,"Net rate discount from IRF incentive programs, as a percentage with 3 implied decimals. All zeros if none.","All 12 published rows carry 0000. Visa's worked example shows 0150 = 0.150 %. Not used to match the table; how a discount is handled is an open item.","Tag 8C",0],
+      ["Rate","Fee Rate on Transaction Value","2300",4,1,"Percentage rate assessed if all qualifications are met at clearing, 3 implied decimals.","2300 = 2.300 %.","Tag 8D",1],
+      ["Per txn","Fee Amount Per Transaction","000100",6,1,"Per-transaction amount assessed if qualifications are met at clearing, 3 implied decimals.","000100 = $0.100.","Tag 8E",1]];
+    var sec=$("section.cc"),segs=$("#segs"),det=$("#segDet"),rates=$("#rates"),rk="R001";
+    segs.innerHTML=S.map(function(s,i){return '<div class="seg" data-i="'+i+'" style="--n:'+Math.max(s[3],2.4)+';--c:var(--'+(s[4]?"t":"v")+')"><small>'+(i+1)+' · '+s[0]+'</small><b>'+s[2]+'</b><i>len '+s[3]+'</i></div>'}).join("");
+    $$(".seg",segs).forEach(function(el){el.onclick=function(){step=+el.dataset.i+1;set(step);sync()}});
+    function drawRates(){rates.innerHTML='<div class="hd"><span class="lab">'+PG[rk][5]+'</span>'+Object.keys(PG).map(function(k){return '<button class="btn'+(k===rk?" on":"")+'" data-k="'+k+'">'+k+'</button>'}).join("")+'</div><table>'+PR.map(function(r,i){return "<tr><td>"+r[3]+"</td><td>"+r[2]+"</td><td>"+PG[rk][3][i].toFixed(3)+" % + $"+PG[rk][2].toFixed(3)+"</td></tr>"}).join("")+'</table>';
+      $$(".btn",rates).forEach(function(b){b.onclick=function(){rk=b.dataset.k;drawRates()}})}
+    function set(k){sec.classList.toggle("run",k>0);$$(".seg",segs).forEach(function(el,i){el.classList.toggle("lit",i===k-1)});
+      if(!k)det.innerHTML=T('<span class="lab">How it arrives</span><h3>One request tag out, five tags back</h3><p>The acquirer sends {{C1|C1 = Y}} in {{F111|Field 111, Dataset 04}} of the authorization request. Visa answers with a reason code {{C0}} and, when it is 000, the fee tags {{T8|80, 8B, 8C, 8D, 8E}}. Stratus matches parts 1–4, 6 and 7 to its {{MAP|mapping table}}.</p><div class="chips"><span class="chip" style="--c:var(--v)">1–3 existing</span><span class="chip" style="--c:var(--t)">4–7 new</span><span class="chip">Step through with → or click a part</span></div>');
+      else{var s=S[k-1];det.innerHTML='<span class="lab">Part '+k+' of 7</span><h3>'+s[1]+'</h3><p>'+s[5]+'</p><p style="color:var(--ink)">'+s[6]+'</p><div class="chips"><span class="chip" style="--c:var(--'+(s[4]?"t":"v")+')">'+(s[4]?"New field":"Existing field")+'</span><span class="chip">'+s[3]+' character'+(s[3]>1?"s":"")+'</span>'+(s[7]?'<span class="chip">Arrives in '+s[7]+'</span>':"")+'<span class="chip" style="--c:var(--'+(s[8]?"t":"a")+')">'+(s[8]?"Matched to the table":"Not matched · open item")+'</span></div>'}}
+    drawRates();SC.cc={steps:function(){return 7},enter:function(){set(0)},set:function(k){set(k)}};
+  })();
+
+  /* ════════ 06 · composite → table match → mnemonic → bill ════════ */
+  (function(){
+    var AM=[25,100,250],DS=[[0,"None"],[.15,"0.150 % · open item"]],ds=0,pg="R001",pr=0,am=100,pick=$("#trPick"),cols=$("#trCols");
+    function draw(){
+      var P=PG[pg],p=PR[pr],rate=P[3][pr],per=P[2],d8=z(ds,4),r8=z(rate,4),a8=z(per,6),m=mn(pg,pr),fee=am*rate/100+per,net=am*(rate-ds)/100+per;
+      var seg='<span style="--f:2;--c:var(--v)">'+p[0]+'</span><span style="--f:1;--c:var(--v)">C</span><span style="--f:1;--c:var(--v)">'+p[1]+'</span><span style="--f:4;--c:var(--t)">'+pg+'</span><span style="--f:4;--c:var(--'+(ds?"a":"t")+')">'+d8+'</span><span style="--f:4;--c:var(--t)">'+r8+'</span><span style="--f:6;--c:var(--t)">'+a8+'</span>';
+      var rows='<div><span>PID</span><span>AFS</span><span>SQI</span><span>Program</span><span>Discount</span><span>Rate</span><span>Per txn</span><span>Mnemonic</span></div>';
+      Object.keys(PG).forEach(function(k){PR.forEach(function(x,i){rows+='<div'+(k===pg&&i===pr?' class="hit"':'')+'><span>'+x[0]+'</span><span>C</span><span>'+x[1]+'</span><span>'+k+'</span><span>0000</span><span>'+z(PG[k][3][i],4)+'</span><span>'+z(PG[k][2],6)+'</span><span>'+mn(k,i)+'</span></div>'})});
+      pick.innerHTML='<span class="lab">Program</span>'+Object.keys(PG).map(function(k){return '<button class="btn'+(k===pg?" on":"")+'" data-g1="'+k+'">'+k+' · '+PG[k][0]+'</button>'}).join("")+'<span class="sp"></span><span class="lab">Product</span>'+
+        PR.map(function(x,i){return '<button class="btn'+(i===pr?" on":"")+'" data-g2="'+i+'">'+x[3]+'</button>'}).join("")+'<span class="sp"></span><span class="lab">Purchase</span>'+AM.map(function(a){return '<button class="btn'+(a===am?" on":"")+'" data-g3="'+a+'">$'+a+'</button>'}).join("")+'<span class="sp"></span><span class="lab">Discount</span>'+DS.map(function(d,i){return '<button class="btn'+(d[0]===ds?" on":"")+'" data-g4="'+i+'">'+d[1]+'</button>'}).join("");
+      cols.innerHTML=T('<div class="card"><span class="lab">1 · Authorization response</span><h4>Visa returns the composite</h4><div class="fs">'+seg+'</div>'+
+        '<table><tr><td>C0</td><td>Reason code</td><td>000</td></tr><tr><td>8B</td><td>Fee program</td><td>'+pg+'</td></tr><tr><td>8C</td><td>Incentive discount</td><td'+(ds?' style="color:var(--a)"':'')+'>'+d8+'</td></tr><tr><td>8D</td><td>Rate on value</td><td>'+r8+'</td></tr><tr><td>8E</td><td>Amount per transaction</td><td>'+a8+'</td></tr></table>'+
+        '<p class="sm">'+p[2]+', credit, at a '+P[0].toLowerCase()+' merchant. Visa guarantees '+rate.toFixed(3)+' % + $'+per.toFixed(3)+(ds?', with a '+ds.toFixed(3)+' % incentive discount,':'')+' if clearing conditions are met.</p>'+
+        '<div class="was"><b>Carried to submission</b> with the transaction, from whichever platform authorized it.</div></div>'+
+        '<div class="card"><span class="lab">2 · Submission</span><h4>Stratus matches it to the {{MAP|mapping table}}</h4><div class="mp">'+rows+'</div>'+
+        '<p class="sm">Matched on every column except Discount. Mnemonics are samples.</p></div>'+
+        '<div class="card"><span class="lab">3 · Billing</span><h4>Settlement prices the mnemonic, as today</h4><span class="idc">'+m+'</span>'+
+        '<table><tr><td>'+m+'</td><td>{{PS|PeopleSoft}} rate</td><td>'+rate.toFixed(3)+' % + $'+per.toFixed(3)+'</td></tr><tr><td></td><td>Purchase amount</td><td>$'+am.toFixed(2)+'</td></tr><tr><td></td><td>× '+rate.toFixed(3)+' %</td><td>$'+(am*rate/100).toFixed(3)+'</td></tr><tr><td></td><td>+ per transaction</td><td>$'+per.toFixed(3)+'</td></tr><tr class="tot"><td>{{BK100}}</td><td>Interchange billed</td><td>$'+fee.toFixed(3)+'</td></tr></table>'+
+        (ds?'<div class="warn"><b>Open item.</b> The composite carries a '+ds.toFixed(3)+' % discount the mnemonic does not. Visa\'s net fee would be $'+net.toFixed(3)+'; the mnemonic bills $'+fee.toFixed(3)+'.</div>'
+           :'<div class="was"><b>Unchanged:</b> mnemonic in the {{SUBSUM|submission summary}} → PeopleSoft rate → {{BK100}}. No new service code, no Settlement change.</div><p class="sm">The PeopleSoft rate is synced from the table on every change.</p>')+'</div>');
+      $$("button",pick).forEach(function(b){b.onclick=function(){if(b.dataset.g1)pg=b.dataset.g1;else if(b.dataset.g2)pr=+b.dataset.g2;else if(b.dataset.g4)ds=DS[+b.dataset.g4][0];else am=+b.dataset.g3;draw()}})}
+    draw();
+  })();
+
+  /* ════════ 09 · architecture flow ════════ */
+  (function(){
+    var map=$("#fmap"),ctl=$("#fctl"),cap=$("#fcap"),flow=1,scn="ok",seq=[],tok=0,timer=null,playOn=false;
+    var SUM={ok:"Visa returns the composite, Stratus matches it to the table and assigns the mnemonic, and Settlement bills from the mnemonic exactly as today. Clearing confirms the rate, and the E2E Interchange Recon Tool covers it as BAU.",
+      bau:"Visa does not return a composite, so Chase qualification assigns the mnemonic as it does today. Nothing on the table path is touched.",
+      nom:"Visa returns a composite the table does not hold. The transaction takes today's route, and the alert becomes a proposed new row for approval.",
+      ba7:"Billed from the mnemonic at submission, then Visa reclassifies at clearing. The downgrades file carries both rates and Settlement bills the difference."};
+    var N={
+      F1:{x:0,y:28,w:176,h:54,t:"Flow 1",s:"Core merchant",g:"F1",c:"v"},
+      F2:{x:0,y:112,w:176,h:54,t:"Flow 2",s:"UPG · Stratus adapter",g:"F2",c:"v"},
+      F3:{x:0,y:214,w:176,h:54,t:"Flow 3",s:"UPG · Reno adapter",g:"F3",c:"v"},
+      F4:{x:0,y:310,w:176,h:54,t:"Flow 4",s:"Tandem merchant",g:"F4",c:"v"},
+      SA:{x:250,y:70,w:190,h:54,t:"Stratus auth",s:"Flows 1–2",g:"Stratus",c:"v"},
+      RS:{x:250,y:214,w:190,h:54,t:"R-SWITCH auth",s:"Flow 3",g:"RSW",c:"v"},
+      TA:{x:250,y:310,w:190,h:54,t:"Tandem auth",s:"INT-005 exception",g:"Tandem",c:"v"},
+      VIP:{x:514,y:170,w:176,h:76,t:"Visa V.I.P.",s:"qualifies at<br>authorization",g:"VIP",c:"p",k:"ext"},
+      DEC:{x:764,y:181,w:156,h:54,t:"C0 = 000 ?",s:"auth platform reads",g:"C0",c:"t",k:"dec"},
+      SUB:{x:990,y:76,w:200,h:68,t:"Stratus submission",s:"match composite to table<br>→ mnemonic",g:"MAP",c:"t"},
+      BAU:{x:990,y:296,w:200,h:68,t:"Chase qualification",s:"today's logic → mnemonic<br>ILDR downgrade codes",g:"BAU",c:"a"},
+      CLR:{x:1262,y:0,w:190,h:54,t:"Stratus clearing",s:"TCR 6 pos 75 = Y",g:"TCR6",c:"t"},
+      B2:{x:1538,y:0,w:190,h:54,t:"Visa BASE II",s:"validates at clearing",g:"B2",c:"p",k:"ext"},
+      ADJ:{x:1538,y:100,w:190,h:68,t:"Downgrades file",s:"both mnemonics<br>+ both rates",g:"DGF",c:"p"},
+      STL:{x:1262,y:200,w:190,h:68,t:"itSettlement",s:"mnemonic → rate<br>BK100 · BK104",g:"STL",c:"v"},
+      REP:{x:1538,y:214,w:190,h:54,t:"Merchant reporting",s:"by mnemonic, as today",g:"REP",c:"v"},
+      PS:{x:1262,y:322,w:190,h:54,t:"PeopleSoft pricing",s:"rate per mnemonic",g:"PS",c:"v"},
+      REC:{x:1538,y:322,w:190,h:54,t:"E2E Interchange Recon",s:"TC 33 CAS · BAU",g:"E2E",c:"v"},
+      VR:{x:250,y:462,w:186,h:60,t:"Visa release",s:"guide · letter · article",g:"VREL",c:"p",k:"ext"},
+      TMP:{x:500,y:440,w:880,h:104,t:"Table management · AI-assisted",g:"TMP",c:"t",k:"iae"},
+      HUM:{x:1450,y:462,w:278,h:60,t:"A person approves",s:"before any table or price change",g:"HUM",c:"r"}
+    };
+    var E=[
+      ["f1","F1","SA","r","l",.5,.35,"t"],["f2","F2","SA","r","l",.5,.7,"t"],["f3","F3","RS","r","l",.5,.5,"t"],["f4","F4","TA","r","l",.5,.5,"t"],
+      ["sa","SA","VIP","r","l",.5,.3,"t"],["rs","RS","VIP","r","l",.5,.6,"t"],["ta","TA","VIP","r","l",.5,.85,"t"],
+      ["resp","VIP","DEC","r","l",.5,.5,"t","0110"],
+      ["yes","DEC","SUB","r","l",.3,.35,"t","000",.3,-26],["no","DEC","BAU","r","l",.7,.5,"a","007 · 002 · 006 · none",.5,-100],
+      ["nom","SUB","BAU","b","t",.5,.5,"a","no match",.5,44],
+      ["stl","SUB","STL","r","l",.7,.3,"t","mnemonic",.55,34],["bstl","BAU","STL","r","l",.5,.75,"a"],["clr","SUB","CLR","r","l",.3,.5,"t"],["b2","CLR","B2","r","l",.5,.5,"t"],
+      ["adj","B2","ADJ","b","t",.5,.5,"p","BA7",.5,26],["adjstl","ADJ","STL","l","r",.5,.3,"p"],["rep","STL","REP","r","l",.75,.5,"v"],["adjrep","ADJ","REP","b","t",.5,.5,"p"],
+      ["ps","PS","STL","t","b",.5,.5,"v"],["rec","STL","REC","b","l",.85,.5,"v"],
+      ["vr","VR","TMP","r","l",.5,.5,"p"],["hum","TMP","HUM","r","l",.5,.5,"r"]];
+    var FEED=[["ft","M956,440 V127 H990","t","table rows",.32],["fp","M1357,440 V376","v","pricing request",.5],["fx","M1090,364 V440","a","no-match alert",.5]];
+
+    function build(){
+      var svg='<svg viewBox="0 0 1728 560">'+E.map(function(e){return '<path class="fe" data-e="'+e[0]+'" style="--c:var(--'+e[7]+')" d="'+conn(N[e[1]],N[e[2]],e[3],e[4],e[5],e[6])+'"'+(e[8]?' data-l="'+e[8]+'"'+(e[9]?' data-lp="'+e[9]+'" data-lx="'+e[10]+'" data-ly="4"':""):"")+'/>'}).join("")+
+        FEED.map(function(f){return '<path class="fe feed" data-e="'+f[0]+'" style="--c:var(--'+f[2]+')" d="'+f[1]+'" data-l="'+f[3]+'" data-lp="'+f[4]+'" data-lx="-8" data-ly="4"/>'}).join("")+'<g id="pks"></g></svg>';
+      map.innerHTML=svg+Object.keys(N).map(function(id){var n=N[id];
+        return '<div class="fn '+(n.k||"")+'" data-n="'+id+'" data-g="'+n.g+'" style="left:'+n.x+'px;top:'+n.y+'px;width:'+n.w+'px;height:'+n.h+'px;--c:var(--'+n.c+')"><b>'+n.t+'</b>'+(n.k==="iae"?'<div class="cks"><div class="ck" data-c="1"><b>1</b>read the Visa release</div><div class="ck" data-c="2"><b>2</b>propose table rows</div><div class="ck" data-c="3"><b>3</b>PeopleSoft pricing request</div><div class="ck" data-c="4"><b>4</b>confirm PeopleSoft in step</div></div>':'<span>'+n.s+'</span>')+'</div>'}).join("");
+      dress($("svg",map));
+      $$('.fl-t',map).forEach(function(t){if(/^f[tpx]$/.test(t.dataset.e))t.style.textAnchor="end"});
+    }
+    var FL={1:["Flow 1 · Core","Core merchant, authorized and cleared on Stratus."],2:["Flow 2 · UPG → Stratus","UPG merchant routed to Stratus through the UPG Stratus adapter."],3:["Flow 3 · UPG → R-SWITCH","UPG merchant authorized on R-SWITCH through the Reno adapter, cleared on Stratus."],4:["Flow 4 · Tandem","Tandem merchant authorized on Tandem, cleared on Stratus. Needs the INT-005 exception."]};
+    var SCN={ok:"000 · Table match",bau:"007 · Fallback",nom:"000 · No match",ba7:"BA7 · Reclass"};
+    function mk(){
+      var F="F"+flow,A=flow<3?"SA":flow===3?"RS":"TA",ea={SA:"sa",RS:"rs",TA:"ta"}[A],an=N[A].t.replace(" auth",""),ho=flow>2?" The hand-off from "+an+" to Stratus is not documented yet (OQ-09).":"";
+      var s=[
+        {n:[F],e:[],t:"A card-present purchase enters on "+FL[flow][0],d:FL[flow][1],p:"Visa Infinite credit · card present · MCC 5311 (department store) · $100"},
+        {n:[A],e:["f"+flow],t:an+" checks eligibility",d:"U.S. domestic, Visa consumer credit product in scope, MCC 5411 / 5311 / 5999, card present, processing code 00. Eligible, so it will ask for the composite.",p:"RULE-001 → eligible"},
+        {n:["VIP"],e:[ea],t:"Authorization request asks Visa for the composite",d:"The request carries the new dataset in Field 111 with Request ICC set. Visa evaluates qualification now, at authorization.",p:"0100 · Field 111 · Dataset 04 · C1 = Y",k:"0100 C1=Y"}];
+      if(scn==="bau"){s.push({n:["DEC"],e:["resp"],t:"Visa answers: qualification criteria not met",d:"The response carries a reason code but no composite tags. 002 (system error), 006 (invalid jurisdiction), a malformed composite or no response are treated the same way.",p:"0110 · C0 = 007 · no composite tags",k:"C0=007"},
+        {n:["BAU"],e:["no"],t:"Chase qualification assigns the mnemonic, as today",d:"Stratus runs its own qualification logic and produces the interchange level, mnemonic and any ILDR downgrade reason. Clearing sends a space in TCR 6 pos 75. The authorization outcome was never touched.",p:"Chase qualification → mnemonic · TCR 6 pos 75 = space",k:"mnemonic"},
+        {n:["STL","PS"],e:["bstl","ps"],t:"itSettlement bills from the mnemonic",d:"The submission summary carries the mnemonic. Settlement looks up its rate in PeopleSoft and bills under BK100. Reporting follows as today.",p:"mnemonic → PeopleSoft rate → BK100",k:"BK100"},
+        {n:["REC"],e:["rec"],t:"The E2E Interchange Recon Tool reconciles it",d:"TC 33 CAS against the Stratus mnemonic. Business as usual.",p:"TC 33 CAS ↔ mnemonic",k:"recon"});return s}
+      if(scn==="nom"){s.push({n:["DEC"],e:["resp"],t:"Visa returns a composite with reason code 000",d:"Program R001 with a rate the table does not hold, for example after a Visa rate change that has not been loaded yet. "+an+" retains it with the transaction.",p:"0110 · C0 = 000 · 8B = R001 · 8C = 0000 · 8D = 2350 · 8E = 000100",k:"C0=000 + composite"},
+        {n:["SUB"],e:["yes"],t:"Stratus finds no matching row",d:"Product, funding source, spend indicator and program match a row, but the rate does not. Every field except the discount has to match."+ho,p:"I^ C Q · R001 · 2350 · 000100 → no row",k:"composite"},
+        {n:["BAU"],e:["nom"],t:"The transaction takes today's route",d:"Chase qualification assigns a mnemonic so the transaction is still billed and reported. Proposed behaviour, to confirm with the Stratus team.",p:"Chase qualification → mnemonic → BK100",k:"no match"},
+        {n:["TMP"],e:["fx","bstl"],t:"A no-match alert reaches the table process",d:"Alerts are grouped by composite value with volume. The process checks Visa's latest release and drafts the row change and the PeopleSoft price that goes with it.",p:"R001 · I^ Q · 2300 → 2350 · V201 · source: Visa release",c:{1:"ok",2:"ok",3:"ok"}},
+        {n:["HUM"],e:["hum"],t:"A person approves the change",d:"The proposal shows the row before and after and the Visa page it came from. Nothing is applied without approval.",p:"proposed row + pricing request · approved",k:"proposal",c:{1:"ok",2:"ok",3:"ok"}},
+        {n:["SUB","PS"],e:["ft","fp"],t:"Table and PeopleSoft are updated together",d:"The Stratus row and the PeopleSoft price for its mnemonic take the same effective date. PeopleSoft is read back and confirmed in step before the row goes live. The next transaction with this composite matches.",p:"table row = 2350 · PeopleSoft V201 = 2.350 %",c:{1:"ok",2:"ok",3:"ok",4:"ok"}});return s}
+      s.push({n:["DEC"],e:["resp"],t:"Visa returns the composite with reason code 000",d:"Program R001, no incentive discount, 2.300 % plus $0.100 per transaction: the rate Visa guarantees if clearing conditions are met. "+an+" retains it with the transaction.",p:"0110 · C0 = 000 · 80 = 22 · 8B = R001 · 8C = 0000 · 8D = 2300 · 8E = 000100",k:"C0=000 + composite"},
+        {n:["SUB"],e:["yes","ft"],t:"Stratus matches the composite and assigns the mnemonic",d:"The composite is matched to the mapping table on every field except the discount. Chase qualification is not run; the mnemonic comes from the row."+ho,p:"I^ C Q · R001 · 2300 · 000100 → V201 (sample)",k:"composite"},
+        {n:["STL","PS"],e:["stl","ps"],t:"itSettlement bills from the mnemonic, as today",d:"The submission summary carries the mnemonic in its usual place. Settlement looks up V201 in PeopleSoft and bills under BK100. Nothing in Settlement changes.",p:"V201 → 2.300 % + $0.100 → BK100 · $2.40",k:"V201"},
+        {n:["CLR"],e:["clr"],t:"Clearing tells Visa the composite was requested",d:"Request ICC = Y in TCR 6 position 75, sent only because the approved authorization returned C0 = 000.",p:"TC 05 · TCR 6 pos 75 = Y",k:"TCR 6 = Y"});
+      if(scn==="ba7"){s.push({n:["B2"],e:["b2"],t:"Visa's clearing checks fail",d:"For example the purchase date is more than one day from the authorization date. Visa reclassifies the transaction to the Non-Qualified Base Fee Program and sends an advice with the settled rate.",p:"TC 04 · TCR 9 · BA7 · settled fee fields",k:"TCR 6 = Y"},
+        {n:["ADJ"],e:["adj"],t:"Stratus writes the reclass to the downgrades file",d:"As today it carries the mnemonic at clearing and the adjusted mnemonic. New: it also carries the rate that went out in clearing and the reclass rate from Visa's advice.",p:"V201 · adjusted mnemonic · 2.300 % + $0.10 · 3.150 % + $0.10 (illustrative)",k:"BA7"},
+        {n:["STL"],e:["adjstl"],t:"itSettlement bills the difference",d:"Reclass rate minus clearing rate, on the sale amount, under BK104 in the cycle the reclass is received. No rate lookup or recalculation.",p:"BK104 · $3.25 − $2.40 = + $0.85",k:"2 rates"},
+        {n:["REP"],e:["rep","adjrep"],t:"Reports show the level and the adjustment",d:"The sale appears under its mnemonic and the reclass appears as reclass adjustments do today.",p:"V201 · + BA7 adjustment line",k:"report"},
+        {n:["REC"],e:["rec"],t:"The E2E Interchange Recon Tool reconciles it",d:"Sale and reclass are reconciled as any other downgraded transaction is today.",p:"TC 33 CAS ↔ mnemonic · BAU",k:"recon"});return s}
+      s.push({n:["B2"],e:["b2"],t:"Visa validates and settles at the returned rate",d:"MCC, entry mode, card-present indicator and purchase date all pass. No reclassification, so nothing goes in the downgrades file.",p:"qualifications met · settled = promised",k:"TCR 6 = Y"},
+        {n:["REP"],e:["rep"],t:"The merchant sees it as any other interchange level",d:"Reports and statements read the mnemonic, so their layout does not change.",p:"V201 · 2.300 % + $0.100",k:"V201"},
+        {n:["REC"],e:["rec"],t:"The E2E Interchange Recon Tool reconciles it",d:"Today's recon compares Visa's TC 33 CAS with the Stratus mnemonic. The transaction has a mnemonic, so it is covered with no change to the tool.",p:"TC 33 CAS ↔ V201 · BAU",k:"recon"});
+      return s}
+
+    function controls(){
+      ctl.innerHTML='<span class="lab">Entry</span>'+[1,2,3,4].map(function(f){return '<button class="btn'+(f===flow?" on":"")+'" data-f="'+f+'">'+FL[f][0]+'</button>'}).join("")+'<span class="sp"></span><span class="lab">Outcome</span>'+
+        Object.keys(SCN).map(function(k){return '<button class="btn'+(k===scn?" on":"")+'" data-s="'+k+'">'+SCN[k]+'</button>'}).join("")+'<span class="fill"></span>'+
+        (playOn?'<button class="btn" data-act="replay">'+(timer?"Pause ❚❚":"Replay ↻")+'</button>':"")+'<button class="btn tog'+(playOn?" on":"")+'" data-act="mode"><i></i>Play</button>';
+      $$("button",ctl).forEach(function(b){b.onclick=function(){
+        if(b.dataset.f){flow=+b.dataset.f;restart()}else if(b.dataset.s){scn=b.dataset.s;restart()}
+        else if(b.dataset.act==="mode"){playOn=!playOn;restart()}
+        else if(timer){stop();controls()}else{step=0;apply(0);play()}}})}
+    /* Play off: the whole path for this entry + outcome lights at once. Play on: it runs step by step. */
+    function restart(){stop();seq=mk();step=0;if(playOn){apply(0);play()}else showAll();controls();sync()}
+    function showAll(){apply(seq.length);map.classList.add("all");$$(".fn.lit",map).forEach(function(el){el.classList.remove("lit");el.classList.add("done")});
+      cap.innerHTML='<div><div class="no">'+pad(seq.length)+'<small>STEPS</small></div></div><div><h4>'+FL[flow][0]+' · '+SCN[scn]+'</h4><p>'+SUM[scn]+'</p></div><div class="pay"><span class="lab">How to use</span><code style="color:var(--ink2)">Pick an entry and an outcome to light its path. Turn Play on to follow it step by step.</code></div>'}
+    function apply(k){tok++;map.classList.remove("all");$("#pks",map).innerHTML="";
+      var ln={},dn={},le={},de={},ck=null,i;
+      for(i=0;i<k;i++){var st=seq[i],last=i===k-1;st.n.forEach(function(x){(last?ln:dn)[x]=1});st.e.forEach(function(x){(last?le:de)[x]=1});if(st.c)ck=st.c}
+      map.classList.toggle("run",k>0);
+      $$(".fn",map).forEach(function(el){var id=el.dataset.n;el.classList.toggle("lit",!!ln[id]);el.classList.toggle("done",!!dn[id]&&!ln[id])});
+      $$("[data-e]",map).forEach(function(el){el.classList.toggle("on",!!(le[el.dataset.e]||de[el.dataset.e]))});
+      $$(".ck",map).forEach(function(el){el.className="ck"+(ck&&ck[el.dataset.c]?" "+ck[el.dataset.c]:"")});
+      if(!k)cap.innerHTML='<div><div class="no">'+pad(seq.length)+'<small>STEPS</small></div></div><div><h4>'+FL[flow][0]+' · '+SCN[scn]+'</h4><p>Press → to step through, or Replay to run it. Change the entry flow or the outcome above to see a different path. Click any box for its definition.</p></div><div class="pay"><span class="lab">What the transaction carries</span><code>shown here at each step</code></div>';
+      else{var s=seq[k-1];cap.innerHTML='<div><div class="no">'+pad(k)+'<small>OF '+pad(seq.length)+'</small></div></div><div><h4>'+s.t+'</h4><p>'+s.d+'</p></div><div class="pay"><span class="lab">What the transaction carries</span><code>'+s.p+'</code></div>'}}
+    function travel(k){var st=seq[k-1];if(!st.e.length)return apply(k);var my=++tok,g=$("#pks",map),D=820,t0=null;g.innerHTML="";
+      var ps=st.e.map(function(id,i){var p=$('path.fe[data-e="'+id+'"]',map);$$('[data-e="'+id+'"]',map).forEach(function(el){el.classList.add("on")});
+        g.insertAdjacentHTML("beforeend",'<g class="pk" style="'+p.style.cssText+'"><circle r="6.5"/>'+(i===0&&st.k?'<text x="12" y="-10">'+st.k+'</text>':"")+'</g>');return [p,p.getTotalLength(),g.lastChild]});
+      map.classList.add("run");$$(".fn.lit",map).forEach(function(el){el.classList.remove("lit");el.classList.add("done")});
+      requestAnimationFrame(function f(ts){if(my!==tok)return;t0=t0||ts;var u=Math.min(1,(ts-t0)/D),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+        ps.forEach(function(x){var pt=x[0].getPointAtLength(x[1]*e);x[2].setAttribute("transform","translate("+pt.x+","+pt.y+")")});
+        if(u<1)requestAnimationFrame(f);else apply(k)})}
+    function play(){if(step>=seq.length){step=0;apply(0)}
+      function tick(){if(step>=seq.length){stop();controls();return}step++;travel(step);sync()}
+      timer=setInterval(tick,2600);controls();tick()}
+    function stop(){if(timer){clearInterval(timer);timer=null}}
+    build();seq=mk();controls();
+    SC.flow={steps:function(){return playOn?seq.length:0},enter:function(){stop();seq=mk();playOn?apply(0):showAll();controls()},
+      set:function(k,anim){stop();controls();if(!playOn)return showAll();anim?travel(k):apply(k)},
+      cfg:function(f,s,p){flow=f;scn=SCN[s]?s:"ok";playOn=!!p;seq=mk();controls()}};
+  })();
+
+  /* ════════ 11 · deliverables ════════
+     Requirements are redrafted for the mnemonic approach (15 Dec 2026). IDs are provisional until deliverables-list.md is re-issued. */
+  (function(){
+    var D={
+     "DEL-001":{c:"t",x:610,y:150,w:470,h:250,n:"Composite to mnemonic · Core flows (Flows 1–2)",v:"Core and UPG→Stratus merchants are billed at Visa's guaranteed rate through a mnemonic assigned from the mapping table, with BA7 reclasses billed from the two rates in the downgrades file. Builds the shared path the other flows reuse.",
+       tg:"April 2027 release · PI pending",sz:"Sizing pending (OQ-17)",dp:"Standalone release. Go-live gated by the table, PeopleSoft pricing in step, and Visa certification.",
+       fr:[["Boarding","FR-001","A mapping table on Stratus holds each Visa composite row (Product ID, AFS, SQI, Fee Program Code, Fee Rate Discount, Fee Rate on Transaction Value, Fee Amount Per Transaction) with one mnemonic, effective-dated, changeable without a code release","Must"],["Boarding","FR-002","Requesting the composite switchable on/off per flow (and per merchant population if Visa's rollout requires) without a code release","Must"],
+        ["Processing","FR-003","For eligible transactions, Stratus authorization requests the composite (C1 = Y)","Must"],["Processing","FR-004","Stratus authorization reads and retains C0 and Tags 80, 8B–8E and links them to the transaction","Must"],["Processing","FR-005","Via UPG (Flow 2), the Stratus request and response carry whatever composite data UPG needs (none expected; OQ-10)","Should"],
+        ["Processing","FR-006","For C0 = 000, submission matches the composite to the mapping table on every field except Fee Rate Discount and assigns that row's mnemonic. Chase qualification is not run for a match","Must"],["Processing","FR-007","The mnemonic travels to Settlement in the submission summary exactly as today: no new field, no new format","Must"],["Processing","FR-008","A composite with no matching row follows today's Chase qualification and raises a no-match alert to the table process (to confirm)","Must"],
+        ["Processing","FR-009","Clearing sends Request ICC = Y (TCR 6 pos 75) only when the approved authorization returned C0 = 000; otherwise space","Must"],["Processing","FR-010","Composite fields in TCR E, TC 33 TCR 4 (CAS) and TC 04 TCR 9 are received and stored with the transaction","Must"],["Processing","FR-011","Any transaction with C0 ≠ 000, a missing or malformed composite, or no response follows today's route unchanged","Must"],
+        ["Billing","FR-012","Settlement bills the mnemonic under BK100 at its PeopleSoft rate, with no Settlement change at submission","Must"],["Billing","FR-013","On BA7, Stratus matches Visa's advice to the original transaction and writes it to the downgrades file with the mnemonic at clearing and the adjusted mnemonic, as today","Must"],["Billing","FR-014","The downgrades file also carries the rate that went out in clearing and the reclass rate from Visa's advice (percentage and per-transaction amount for each)","Must"],
+        ["Billing","FR-015","Settlement bills the reclass difference from the two rates in the file under BK104, in the cycle the reclass is received","Must"],["Billing","FR-016","If the rate fields are absent, Settlement calculates the difference from the two mnemonics as it does today","Should"],
+        ["Reporting","FR-017","Composite values and the mnemonic assigned are available daily to the table process for no-match and discount counts","Must"],["Reporting","FR-018","The E2E Interchange Recon Tool (TC 33 CAS against mnemonics) continues unchanged for every transaction, table-matched or not","Must"],
+        ["Support","FR-019","Client service can see whether a mnemonic came from a table match or from Chase qualification, the composite values, and any BA7 adjustment","Should"],
+        ["Compliance","FR-020","New Stratus call paths follow the PAT-001 circuit-breaker rule","Must"],["Compliance","FR-021","Composite fields classified under JPMC data classification; no new cardholder data stored beyond today","Must"]],
+       ru:[["RULE-001","Eligibility: U.S. domestic; Visa consumer credit product in scope; MCC 5411 / 5311 / 5999; card present; processing code 00 → request composite (C1 = Y)"],["RULE-002","Match: C0 = 000 and the composite equals a table row on Product ID, AFS, SQI, Fee Program Code, Fee Rate on Transaction Value and Fee Amount Per Transaction → that row's mnemonic; TCR 6 pos 75 = Y"],["RULE-003","Not successful: C0 002 / 006 / 007, composite missing or malformed, or no response → today's route; TCR 6 pos 75 = space"],["RULE-004","MVV / EVV present (Field 62.20 or 126.18) → Visa ignores the request; today's route"],["RULE-005","No match: C0 = 000 but no table row → Chase qualification assigns the mnemonic; no-match alert raised (to confirm)"],["RULE-006","Reclass: TC 04 TCR 9 with BA7 → downgrades file with both mnemonics and both rates → Settlement bills the difference under BK104"],["RULE-007","Discount: Fee Rate Discount is not part of the match. How a non-zero discount is billed is an open item"]]},
+     "DEL-002":{c:"v",x:1260,y:0,w:468,h:170,n:"Composite to mnemonic · R-SWITCH flow (Flow 3)",v:"UPG merchants authorized on R-SWITCH get the same treatment: R-SWITCH hands the composite to Stratus, which matches it to the table at submission.",tg:"Before Oct 2027 · PI pending",sz:"Sizing pending (OQ-09)",dp:"Requires DEL-001 first.",
+       fr:[["Processing","FR-022","R-SWITCH authorization requests the composite for eligible transactions","Must"],["Processing","FR-023","R-SWITCH reads and retains C0 and Tags 80, 8B–8E","Must"],["Processing","FR-024","R-SWITCH passes C0 and the composite with the auth result to Stratus for the table match at submission","Must"],["Processing","FR-025","Transactions without a successful composite follow today's route","Must"],["Reporting","FR-026","Flow identifier available to the table process so no-match alerts can be traced to the flow","Should"],["Compliance","FR-027","No new cardholder data stored in the hand-off beyond today","Must"]],
+       ru:[["Note","RULE-001 to RULE-005 apply. R-SWITCH Field 111 support and the hand-off to Stratus are not documented (OQ-09)."]]},
+     "DEL-003":{c:"v",x:1260,y:206,w:468,h:170,n:"Composite to mnemonic · Tandem flow (Flow 4)",v:"Tandem-authorized merchants get the same treatment: Tandem hands the composite to Stratus, which matches it to the table at submission.",tg:"Before Oct 2027 · PI pending",sz:"Sizing pending (OQ-09)",dp:"Requires DEL-001 first, and the INT-005 architecture exception.",
+       fr:[["Processing","FR-028","Tandem authorization messages request the composite for eligible transactions","Must"],["Processing","FR-029","Tandem reads and retains C0 and Tags 80, 8B–8E","Must"],["Processing","FR-030","Tandem passes C0 and the composite with the auth result to Stratus for the table match at submission","Must"],["Processing","FR-031","Transactions without a successful composite follow today's route","Must"],["Compliance","FR-032","Change covered by an approved INT-005 architecture exception before build","Must"]],
+       ru:[["Note","RULE-001 to RULE-005 apply. Tandem Field 111 support and the hand-off to Stratus are not documented (OQ-09)."]]},
+     "DEL-004":{c:"p",x:1260,y:412,w:468,h:180,n:"Mnemonics, pricing & merchant communication",v:"Every table row has a real mnemonic, priced in PeopleSoft at Visa's rate and named in reporting, and merchants are told about the new interchange levels before they see them.",tg:"Before 23 Apr 2027 · PI pending",sz:"Sizing pending",dp:"Mnemonics and prices are a prerequisite for DEL-001 go-live. Merchant notice before 23 Apr 2027.",
+       fr:[["Boarding","FR-033","A mnemonic is assigned for each composite row in scope (12 at launch) and for each reclass destination; real values replace the samples in this deck","Must"],["Boarding","FR-034","Each new mnemonic is priced in PeopleSoft at the Visa rate for its row before the first live transaction","Must"],["Boarding","FR-035","Reporting reference data carries a description for each new mnemonic","Must"],
+        ["Reporting","FR-036","ANS13, ANS16, ACT10 and statements show table-matched transactions under their mnemonic like any other interchange level; no layout change","Must"],["Reporting","FR-037","BA7 adjustments appear in reporting as reclass adjustments do today","Must"],["Reporting","FR-038","The meaning of the downgrade reason code and text for table-matched transactions, which carry no Chase downgrade reason, is defined and applied","Should"],
+        ["Support","FR-039","Affected merchants receive advance notice of the new interchange levels and rates","Should"],["Support","FR-040","Client service has a playbook covering the new levels, BA7 adjustments and 007 cases","Should"]],
+       ru:[["RULE-008","One mnemonic per table row: two rows never share a mnemonic"]]},
+     "DEL-005":{c:"a",x:0,y:330,w:420,h:230,n:"Mapping table management & PeopleSoft sync",v:"Keeps the Stratus table and the PeopleSoft prices in step with Visa and with each other, without manual re-keying. Reconciliation stays with the E2E Interchange Recon Tool.",tg:"April 2027",sz:"Smaller than the earlier assurance engine · sizing pending",dp:"An approved table with PeopleSoft confirmed in step is a prerequisite for switching on DEL-001, 002 and 003.",
+       fr:[["Processing","FR-041","When Visa publishes a release (rate guide, technical letter or article), the process reads it and proposes row-level changes to the mapping table: add, change or retire","Must"],["Processing","FR-042","Each proposal shows the row before and after and cites the Visa source. Nothing is applied without a person's approval","Must"],["Processing","FR-043","An approved change updates the Stratus table with an effective date matching Visa's","Must"],["Processing","FR-044","The same approved change produces the PeopleSoft pricing request for the affected mnemonics, for the pricing team to apply","Must"],
+        ["Processing","FR-045","Before a change takes effect, the process reads PeopleSoft back and confirms the rate for each affected mnemonic equals the table rate; a row not in step is held and ops is alerted","Must"],["Processing","FR-046","No-match alerts are grouped by composite value with volume and returned to the process as a proposed row","Must"],["Processing","FR-047","Composites carrying a non-zero discount are counted by merchant and value until the discount open item is decided","Should"],
+        ["Reporting","FR-048","Ops view: table version in force, pending proposals, PeopleSoft sync status, no-match volume, 000 / 007 rates, BA7 rate","Must"],["Compliance","FR-049","The process is approved under model risk / AI governance before production","Must"],["Compliance","FR-050","Table versions, approvals and their Visa sources retained ≥ 7 years","Must"]],
+       ru:[["RULE-009","Go-live gate: table approved, every mnemonic priced in PeopleSoft and confirmed in step"],["RULE-010","A rate difference between table and PeopleSoft is an internal defect, fixed by the pricing team; it is not a Visa case"]]},
+     "DEL-006":{c:"p",x:0,y:40,w:420,h:210,n:"Visa certification & readiness",v:"Chase is enrolled and certified so the composite can be used in production from 23–24 April 2027.",tg:"Before 23 Apr 2027",sz:"Size S",dp:"Prerequisite for go-live of DEL-001, 002 and 003.",
+       fr:[["Boarding","FR-051","Submit Visa's Global Testing and Activation Questionnaire by 29 Jan 2027","Must"],["Boarding","FR-052","Confirm Chase's enrolment in Visa's controlled rollout for April 2027","Must"],["Processing","FR-053","Complete required testing for V.I.P. 0100/0110 on each auth platform, BASE II, TC 33 records and POSA File (if subscribed) in the VCMS window","Must"],["Compliance","FR-054","Track v2.0 of Visa's Technical Letter and assess changes against all deliverables","Must"]],ru:[]}
+    };
+    var map=$("#dmap"),L=[["DEL-006","DEL-001","r","l",.5,.25,"certified before go-live"],["DEL-005","DEL-001","r","l",.3,.6,"table + pricing gate"],["DEL-001","DEL-005","l","r",.85,.7,"data feeds"],["DEL-001","DEL-002","r","l",.25,.5,"reuses path"],["DEL-001","DEL-003","r","l",.5,.5,"+ INT-005 exception"],["DEL-004","DEL-001","l","r",.5,.75,"mnemonics priced"]];
+    map.innerHTML='<svg viewBox="0 0 1728 600">'+L.map(function(l,i){return '<path class="fe" data-e="d'+i+'" d="'+conn(D[l[0]],D[l[1]],l[2],l[3],l[4],l[5])+'" data-l="'+l[6]+'"/>'}).join("")+'</svg>'+
+      Object.keys(D).map(function(id){var d=D[id];return '<div class="card dl" data-d="'+id+'" style="left:'+d.x+'px;top:'+d.y+'px;width:'+d.w+'px;height:'+d.h+'px;--c:var(--'+d.c+')"><div class="id"><span>'+id+'</span><span>'+d.fr.length+' requirements</span></div><h4>'+d.n+'</h4>'+(d.h>200?'<p>'+d.v+'</p>':"")+'<div class="ft"><span>'+d.tg+'</span><span>Open ↗</span></div></div>'}).join("");
+    dress($("svg",map));
+    var modal=$("#modal");
+    function open(id){var d=D[id];$("#mbody").innerHTML='<span class="lab" style="color:var(--'+d.c+')">'+id+'</span><h3>'+d.n+'</h3><p class="val">'+d.v+'</p><div class="chips"><span class="chip">'+d.tg+'</span><span class="chip">'+d.sz+'</span><span class="chip" style="text-transform:none;letter-spacing:.02em">'+d.dp+'</span><span class="chip" style="--c:var(--a)">Redrafted 15 Dec · IDs provisional</span></div><h5>Functional requirements</h5><table>'+
+      d.fr.map(function(f){return '<tr><td>'+f[1]+'</td><td class="stg">'+f[0]+'</td><td>'+f[2]+'</td><td class="pr '+f[3].toLowerCase()+'">'+f[3]+'</td></tr>'}).join("")+'</table>'+(d.ru.length?'<h5>Business rules</h5><table>'+d.ru.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'}).join("")+'</table>':"");
+      $(".box",modal).scrollTop=0;modal.classList.add("open")}
+    $$(".dl",map).forEach(function(el){el.onclick=function(){open(el.dataset.d)}});
+    $(".x",modal).onclick=function(){modal.classList.remove("open")};modal.addEventListener("click",function(e){if(e.target===modal)modal.classList.remove("open")});
+    SC.del={steps:function(){return 0},enter:function(){modal.classList.remove("open")},set:function(){},open:open};
+  })();
+
+  /* ════════ 13 · timeline ════════ */
+  (function(){
+    var el=$("#tl"),X0=260,PM=(1728-X0)/11,x=function(m){return X0+m*PM},MO=["Dec 2026","Jan 2027","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct 2027"],h="";
+    MO.forEach(function(m,i){h+='<div class="mo" style="left:'+x(i)+'px">'+m+'</div>'});
+    [[.5,"15 Dec","Redesign for PO review","v",0],[1.93,"29 Jan","Visa questionnaire due","a",52],[3.24,"7 / 8 Mar","Visa test window opens","t",0],[4.74,"23 Apr · 10:00 GMT","Production opt-in. Processing date 24 Apr","p",52],[10.05,"October 2027","Mandatory. Exact date to confirm","r",0]].forEach(function(m){
+      h+='<div class="ms" style="left:'+x(m[0])+'px;--c:var(--'+m[3]+')"><div style="top:'+m[4]+'px'+(m[0]>9?";left:auto;right:10px;text-align:right":"")+'"><b>'+m[1]+'</b><span>'+m[2]+'</span></div></div>'});
+    var R=[["DEL-006","Visa certification","p",[[.5,4.74,"questionnaire → enrolment → testing → certified",0]]],
+           ["DEL-001","Core flows 1–2","t",[[.5,4.74,"build · test · go-live gated by 004, 005 and 006",0],[4.74,11,"live · opt-in",1]]],
+           ["DEL-005","Table management & sync","a",[[.5,4.74,"table approved · PeopleSoft in step before switch-on",0],[4.74,11,"runs on every Visa release",1]]],
+           ["DEL-004","Mnemonics & pricing","p",[[.5,4.74,"real mnemonics · PeopleSoft prices · merchant notice",0],[4.74,11,"priced per release",1]]],
+           ["DEL-002","R-SWITCH flow 3","v",[[4.74,10.05,"after DEL-001 · before the October mandate at the latest",1]]],
+           ["DEL-003","Tandem flow 4","v",[[4.74,10.05,"after DEL-001 · needs INT-005 exception",1]]]];
+    R.forEach(function(r,i){h+='<div class="rw" style="top:'+(190+i*62)+'px;--c:var(--'+r[2]+')"><div class="nm"><small>'+r[0]+'</small>'+r[1]+'</div>'+r[3].map(function(b){return '<div class="bar'+(b[3]?" win":"")+'" style="left:'+x(b[0])+'px;width:'+(x(b[1])-x(b[0])-4)+'px">'+b[2]+'</div>'}).join("")+'</div>'});
+    h+='<div style="position:absolute;left:0;right:0;top:572px;font-size:15px;color:var(--muted)">Solid bars run to a fixed Visa date. Hatched bars are windows, not committed plans: program increments and sizing are still pending for every deliverable except certification.</div>';
+    el.innerHTML=h;
+  })();
+
+  if(/[?&]still/.test(location.search))stage.classList.add("still");
+  /* themes: opens in Drawing sheet; the button or T key cycles the others; ?t=name in the address picks one */
+  (function(){var TH=[["aurora","Aurora"],["circuit","Circuit"],["ember","Ember"],["daylight","Daylight"],["sky","Sky"],["sand","Sand"],["lab","Clean lab"],["paper","Drawing sheet"]],i=7,b=$("#th"),q=/[?&]t=(\w+)/.exec(location.search),want=q&&q[1];
+    TH.forEach(function(t,j){if(t[0]===want)i=j});
+    function set(j){i=(j+TH.length)%TH.length;stage.dataset.theme=TH[i][0];b.textContent="Theme · "+TH[i][1]}
+    b.onclick=function(){set(i+1)};addEventListener("keydown",function(e){if((e.key==="t"||e.key==="T")&&!e.metaKey&&!e.ctrlKey)set(i+1)});set(i)})();
+
+  /* ════════ deck ════════ */
+  var dots=$("#dots");
+  slides.forEach(function(s,i){var b=document.createElement("button");b.title=pad(i+1)+" · "+s.dataset.label;b.onclick=function(){go(i)};dots.appendChild(b)});
+  $("#pgT").textContent=pad(slides.length);
+  function scene(){var k=slides[cur]&&slides[cur].dataset.scene;return k?SC[k]:null}
+  function go(i,st){i=Math.max(0,Math.min(slides.length-1,i));def.classList.remove("open");
+    if(i!==cur){slides.forEach(function(s,j){s.classList.toggle("active",j===i)});cur=i;step=0;
+      $("#pgN").textContent=pad(i+1);$("#pgL").textContent=slides[i].dataset.label;$("#topR").textContent=slides[i].dataset.label;
+      $$("button",dots).forEach(function(b,j){b.classList.toggle("on",j===i)});var sc=scene();if(sc)sc.enter()}
+    if(st){var s2=scene();if(s2){step=Math.min(st,s2.steps());s2.set(step,false)}}sync()}
+  function sync(){try{history.replaceState(null,"","#p"+(cur+1)+(step?"."+step:""))}catch(e){}
+    $("#bk").disabled=cur===0&&step===0;var sc=scene();$("#nx").disabled=cur===slides.length-1&&(!sc||step>=sc.steps())}
+  function next(){var sc=scene();if(sc&&step<sc.steps()){step++;sc.set(step,true);sync()}else go(cur+1)}
+  function prev(){var sc=scene();if(sc&&step>0){step--;sc.set(step,false);sync()}else go(cur-1)}
+  $("#nx").onclick=next;$("#bk").onclick=prev;
+  addEventListener("keydown",function(e){var m=$("#modal");
+    if(e.key==="Escape"){m.classList.remove("open");def.classList.remove("open");return}
+    if(m.classList.contains("open"))return;
+    if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){e.preventDefault();next()}
+    else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();prev()}
+    else if(e.key==="Home")go(0);else if(e.key==="End")go(slides.length-1)});
+  /* hash: #p9.5  or  #p9.5/3/ba7 (flow, outcome: ok bau nom ba7)  or  #p11/DEL-001 */
+  var m=/^#p(\d+)(?:\.(\d+))?(?:\/(\d)\/(\w+))?(?:\/(DEL-\d+))?/.exec(location.hash);
+  if(m&&m[3])SC.flow.cfg(+m[3],m[4],!!m[2]);
+  go(m?+m[1]-1:0,m&&m[2]?+m[2]:0);
+  if(m&&m[5])SC.del.open(m[5]);
+})();
+</script>
+</body>
+</html>
